@@ -1,0 +1,525 @@
+/* =====================================================================
+   토몽이맞고 v13 — 전 화면 버튼 아이보리 미니멀 통일
+   (사용자 캡처: 로비 '게임 방법 · 화투패 도감' 칩을 전체 기준으로 삼는다)
+
+   · 표면  : 매트한 따뜻한 아이보리 한지색 단색 #FFFDF8 (그라디언트·광택·돔 0)
+   · 테두리: 얇은 단일 연베이지 헤어라인 1px solid #E2D6C2
+   · 그림자: 종이 카드처럼 아주 은은한 단일 소프트 드롭 0 2px 5px rgba(72,50,28,.08)
+   · 글씨  : 짙은 먹색 #2D2118 · text-shadow none · -webkit-text-stroke 0
+   · 라운딩: 14px 라운드 사각형 (32/34px 특수 칩·44px 도감/카드 칩은 12px)
+   · 아이콘: 기존 3D .webp / 스프라이트(.v6-ic, .ui-icon, .v11-chip-ic…) 그대로 — 벡터 아이콘·유니코드 임시 글자 0건
+
+   색 역할 (기준 칩은 전부 아이보리, 예외는 포인트 틴트만):
+   - 플랫 진홍 CTA  : 한 화면의 단 1개 메인 버튼만 — 로비 '게임 시작!', 선택 '토몽이맞고 시작하기',
+                      결과 '다음 판 치기', 모달 확인(알겠어!·출석 체크·모두 받기·완료·도감 닫기·이어서 한판!·바로 스톱·돌아가기·
+                      인스타툰 보러가기). 배경 #B93228 · 흰 글씨 · 1px 테두리 · 립/광택 없음.
+   - 크림슨 틴트    : 위험·선택 상태 — 흔들기 칩, '고·스톱 선택으로' 복귀 바, 고!/쌍피로/폭탄 선택지, 전체 음소거 켜짐
+                      (#FDF2F0 · 1px #E5B5AD · 먹빛 진홍 #8F261E)
+   - 앰버 틴트      : 활성·긍정 상태 — 속도 1.5×, 자동치기 켜짐, 스톱!/계속 치기, 묻고 더블로, 켜짐 토글(효과음·음성·힌트·1×)
+                      (#FEF7E6 · 1px #E3CB93 · 먹빛 호박 #7A5310)
+
+   스코프 밖 (버튼이 아니라 카드/패/상태 타일): 화투패·손패·수집 트레이·여름 미션 패널·난이도 초상화 카드·판돈 칩.
+   0 SVG · 0 유니코드 임시 아이콘 · 저장값/로직 변경 0 (CSS 전용, v12.css 뒤에 로드).
+   ===================================================================== */
+
+:root {
+  --v13-ivory: #FFFDF8;
+  --v13-line: #E2D6C2;
+  --v13-ink: #2D2118;
+  --v13-ink-soft: #6B5A48;
+  --v13-shadow: 0 2px 5px rgba(72, 50, 28, .08);
+  --v13-shadow-press: 0 1px 2px rgba(72, 50, 28, .08);
+  --v13-crimson: #B93228;
+  --v13-crimson-deep: #A52A21;
+  --v13-crimson-line: #E5B5AD;
+  --v13-crimson-tint: #FDF2F0;
+  --v13-crimson-ink: #8F261E;
+  --v13-crimson-shadow: 0 2px 5px rgba(72, 50, 28, .16);
+  --v13-amber-line: #E3CB93;
+  --v13-amber-tint: #FEF7E6;
+  --v13-amber-ink: #7A5310;
+  --v13-radius: 14px;
+  --v13-radius-chip: 12px;
+  --v13-ease: cubic-bezier(.25, .8, .3, 1);
+}
+
+/* =====================================================================
+   1. 유산 광택·돔·셰인 레이어 제거 (표면만 남긴다)
+   ===================================================================== */
+#app .v8-hw::before,
+#app .v9-btn::before,
+#app .btn::before,
+#app .decision-option::before,
+#app .decision-review-button::before,
+#app .double-offer__button::before,
+#app .nav-round::before,
+#app .v5-info-btn::before,
+#app .gallery-close::before,
+#app .scene--game .special-controls .action-chip::before,
+#app .scene--game .action-chip--auto::before,
+#v5-creator-shade .v8-hw::before,
+#v5-creator-shade .v9-btn::before,
+#v5-creator-shade .gallery-close::before {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+/* =====================================================================
+   2. 기본 표면 — 따뜻한 아이보리 한지 칩 (전 버튼 공통 DNA)
+   ===================================================================== */
+#app .v8-hw.v9-btn,
+#app a.v9-btn,
+#app .v12-ingame-speed,
+#app .v10-speed-opt,
+#app .audio-settings .audio-toggle,
+#app .audio-settings .audio-mute-all,
+#app .audio-settings select,
+#app .scene--game .decision-review button[data-action="decision-return"],
+#app .scene--game .special-controls .action-chip,
+#app .opening-skip,
+#app .mission-row .claim-btn,
+#v5-creator-shade .v8-hw.v9-btn,
+#v5-creator-shade a.v9-btn {
+  border: 1px solid var(--v13-line) !important;
+  border-radius: var(--v13-radius) !important;
+  background-color: var(--v13-ivory) !important;
+  background-image: none !important;
+  color: var(--v13-ink) !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+  box-shadow: var(--v13-shadow) !important;
+  transition: transform .12s var(--v13-ease), background-color .12s ease, border-color .12s ease, box-shadow .12s ease, filter .12s ease !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 인게임 32/34px 특수 행동 칩은 12px 라운드 (같은 DNA, 한 단계 작은 반경) */
+#app .scene--game .special-controls .action-chip {
+  border-radius: var(--v13-radius-chip) !important;
+}
+/* 폭탄 칩(호박색이던 것)도 아이보리 칩으로 통일 — v11 역할색 덮기 */
+#app .scene--game .special-controls .action-chip[data-action="bomb"],
+#app .scene--game .special-controls .action-chip.action-chip--warm {
+  border: 1px solid var(--v13-line) !important;
+  background-color: var(--v13-ivory) !important;
+  background-image: none !important;
+  color: var(--v13-ink) !important;
+  text-shadow: none !important;
+  box-shadow: var(--v13-shadow) !important;
+}
+#app .scene--game .special-controls .action-chip.action-chip--warm:active,
+#app .scene--game .special-controls .action-chip[data-action="bomb"]:active {
+  box-shadow: var(--v13-shadow-press) !important;
+}
+
+/* v9 역할 클래스 중 '기준 아이보리'로 돌아가는 것들 (진한 청록 족보·황동 토글 꺼짐·상아) */
+#app .v8-hw.v9-btn.v9-btn--ivory,
+#app .v8-hw.v9-btn.v9-btn--celadon,
+#app .v8-hw.v9-btn.v9-btn--brass,
+#v5-creator-shade .v8-hw.v9-btn.v9-btn--ivory {
+  border: 1px solid var(--v13-line) !important;
+  border-radius: var(--v13-radius) !important;
+  background-color: var(--v13-ivory) !important;
+  background-image: none !important;
+  color: var(--v13-ink) !important;
+  text-shadow: none !important;
+  box-shadow: var(--v13-shadow) !important;
+}
+
+/* hover: 튀어오르는 이동·밝기 번쩍임 없이 아주 옅은 종이 톤만 */
+#app .v8-hw.v9-btn:hover,
+#app a.v9-btn:hover,
+#app .v10-speed-opt:hover,
+#app .audio-settings .audio-toggle:hover,
+#app .audio-settings .audio-mute-all:hover,
+#app .scene--game .decision-review button[data-action="decision-return"]:hover,
+#app .scene--game .special-controls .action-chip:hover,
+#app .opening-skip:hover,
+#app .mission-row .claim-btn:hover,
+#v5-creator-shade .v8-hw.v9-btn:hover {
+  transform: none !important;
+  filter: none !important;
+}
+#app .btn.btn--jewel:hover,
+#app .scene--home .btn.btn--jewel:hover {
+  transform: none !important;
+  filter: none !important;
+}
+
+/* 누름: 1px만 내려앉고 그림자가 얇아진다 (3D 립·바운스 0) */
+#app .v8-hw.v9-btn:active,
+#app a.v9-btn:active,
+#app .v10-speed-opt:active,
+#app .audio-settings .audio-toggle:active,
+#app .audio-settings .audio-mute-all:active,
+#app .scene--game .decision-review button[data-action="decision-return"]:active,
+#app .scene--game .special-controls .action-chip:active,
+#app .opening-skip:active,
+#app .mission-row .claim-btn:active,
+#v5-creator-shade .v8-hw.v9-btn:active,
+#v5-creator-shade a.v9-btn:active {
+  transform: translateY(1px) !important;
+  filter: brightness(.985) !important;
+  box-shadow: var(--v13-shadow-press) !important;
+}
+
+/* 포커스 링: 진홍 헤어라인 */
+#app .v8-hw.v9-btn:focus-visible,
+#app a.v9-btn:focus-visible,
+#app .v10-speed-opt:focus-visible,
+#app .audio-settings .audio-toggle:focus-visible,
+#app .audio-settings .audio-mute-all:focus-visible,
+#app .scene--game .decision-review button[data-action="decision-return"]:focus-visible,
+#app .scene--game .special-controls .action-chip:focus-visible,
+#app .opening-skip:focus-visible,
+#app .mission-row .claim-btn:focus-visible,
+#v5-creator-shade .v8-hw.v9-btn:focus-visible,
+#v5-creator-shade a.v9-btn:focus-visible {
+  outline: 2px solid rgba(185, 50, 40, .55) !important;
+  outline-offset: 2px !important;
+}
+
+/* =====================================================================
+   3. 플랫 진홍 메인 CTA — 화면당 단 1개 (립·그라디언트·글자 그림자 없음)
+   ===================================================================== */
+#app .v8-hw.v9-btn.btn--primary,
+#app .v8-hw.v9-btn.btn--jewel,
+#app .btn.btn--primary,
+#app .btn.btn--jewel,
+#app [data-action="chongtong-stop"],
+#app .scene--game .result-actions .btn.btn--primary,
+#v5-creator-shade .v8-hw.v9-btn.btn--primary,
+#v5-creator-shade a.v9-btn.v5-creator-cta,
+#v5-creator-shade a.btn.v5-creator-cta {
+  border: 1px solid var(--v13-crimson-deep) !important;
+  border-radius: var(--v13-radius) !important;
+  background-color: var(--v13-crimson) !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+  box-shadow: var(--v13-crimson-shadow) !important;
+  font-family: 'Rani Jua', 'Pretendard', 'Malgun Gothic', sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -.2px !important;
+  filter: none !important;
+}
+#app .v8-hw.v9-btn.btn--primary:hover,
+#app .v8-hw.v9-btn.btn--jewel:hover,
+#app .btn.btn--primary:hover,
+#app .btn.btn--jewel:hover,
+#app [data-action="chongtong-stop"]:hover,
+#app .scene--game .result-actions .btn.btn--primary:hover,
+#v5-creator-shade .v8-hw.v9-btn.btn--primary:hover,
+#v5-creator-shade a.v9-btn.v5-creator-cta:hover {
+  background-color: #C0352B !important;
+  filter: none !important;
+  transform: none !important;
+}
+#app .v8-hw.v9-btn.btn--primary:active,
+#app .v8-hw.v9-btn.btn--jewel:active,
+#app .btn.btn--primary:active,
+#app .btn.btn--jewel:active,
+#app [data-action="chongtong-stop"]:active,
+#app .scene--game .result-actions .btn.btn--primary:active,
+#v5-creator-shade .v8-hw.v9-btn.btn--primary:active,
+#v5-creator-shade a.v9-btn.v5-creator-cta:active {
+  background-color: var(--v13-crimson-deep) !important;
+  transform: translateY(1px) !important;
+  filter: none !important;
+  box-shadow: 0 1px 2px rgba(72, 50, 28, .14) !important;
+}
+#app .v8-hw.v9-btn.btn--primary:disabled,
+#app .btn.btn--primary:disabled,
+#app .attend-claim-btn:disabled,
+#app .claim-all-btn:disabled {
+  opacity: .55 !important;
+  background-color: var(--v13-crimson) !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  box-shadow: var(--v13-shadow) !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+/* =====================================================================
+   4. 포인트 틴트 상태 — 우아하게 '상태'만 구분 (두꺼운 원색 0)
+   ===================================================================== */
+/* 4-1. 크림슨 틴트: 흔들기 · 고·스톱 선택으로 · 고!/쌍피로/폭탄 선택지 · 전체 음소거 켜짐 */
+#app .scene--game .special-controls .action-chip[data-action="shake"],
+#app .scene--game .decision-review button[data-action="decision-return"],
+#app .v8-hw.v9-btn.v9-btn--crimson:not(.btn--primary),
+#app .decision-option.decision-option--go,
+#app .audio-settings .audio-mute-all.is-on,
+#app .audio-settings .audio-mute-all[aria-pressed="true"] {
+  border: 1px solid var(--v13-crimson-line) !important;
+  background-color: var(--v13-crimson-tint) !important;
+  background-image: none !important;
+  color: var(--v13-crimson-ink) !important;
+  text-shadow: none !important;
+  box-shadow: var(--v13-shadow) !important;
+}
+#app .scene--game .special-controls .action-chip[data-action="shake"]:active,
+#app .scene--game .decision-review button[data-action="decision-return"]:active,
+#app .v8-hw.v9-btn.v9-btn--crimson:not(.btn--primary):active,
+#app .decision-option.decision-option--go:active,
+#app .audio-settings .audio-mute-all.is-on:active,
+#app .audio-settings .audio-mute-all[aria-pressed="true"]:active {
+  background-color: #FBEAE7 !important;
+  box-shadow: var(--v13-shadow-press) !important;
+}
+
+/* 4-2. 앰버 틴트: 1.5× · 자동치기 켜짐 · 스톱!/계속 치기 · 묻고 더블로 ×2 · 켜짐 토글 */
+#app .scene--game .v12-ingame-speed.is-fast,
+#app .scene--game .v12-ingame-speed[aria-pressed="true"],
+#app .scene--game .special-controls .action-chip--auto.is-on,
+#app .scene--game .special-controls .action-chip--auto[aria-pressed="true"],
+#app .v8-hw.v9-btn.v9-btn--brass.is-on,
+#app .v8-hw.v9-btn.v9-btn--brass[aria-pressed="true"],
+#app .v8-hw.v9-btn.v9-btn--brass[aria-checked="true"],
+#app .v8-hw.v9-btn.v9-btn--jade,
+#app .v8-hw.v9-btn.v9-btn--amber,
+#app .decision-option.decision-option--stop,
+#app .btn.btn--warm,
+#app [data-action="chongtong-go"],
+#app .double-offer__button,
+#app .scene--game .result-actions [data-action="next-double"],
+#app .audio-settings .audio-toggle.is-on,
+#app .audio-settings .audio-toggle[aria-pressed="true"],
+#app .v10-speed-opt.is-on,
+#app .v10-speed-opt[aria-pressed="true"],
+#app .scene--home .sound-control.v10-speed-quick.is-fast {
+  border: 1px solid var(--v13-amber-line) !important;
+  background-color: var(--v13-amber-tint) !important;
+  background-image: none !important;
+  color: var(--v13-amber-ink) !important;
+  text-shadow: none !important;
+  box-shadow: var(--v13-shadow) !important;
+}
+#app .scene--game .v12-ingame-speed.is-fast:hover,
+#app .scene--game .v12-ingame-speed[aria-pressed="true"]:hover,
+#app .decision-option.decision-option--stop:hover,
+#app .double-offer__button:hover,
+#app .audio-settings .audio-toggle.is-on:hover,
+#app .v10-speed-opt.is-on:hover,
+#app .scene--home .sound-control.v10-speed-quick.is-fast:hover {
+  filter: none !important;
+  transform: none !important;
+}
+#app .scene--game .v12-ingame-speed.is-fast:active,
+#app .scene--game .v12-ingame-speed[aria-pressed="true"]:active,
+#app .scene--game .special-controls .action-chip--auto.is-on:active,
+#app .v8-hw.v9-btn.v9-btn--brass.is-on:active,
+#app .v8-hw.v9-btn.v9-btn--jade:active,
+#app .v8-hw.v9-btn.v9-btn--amber:active,
+#app .decision-option.decision-option--stop:active,
+#app .btn.btn--warm:active,
+#app [data-action="chongtong-go"]:active,
+#app .double-offer__button:active,
+#app .audio-settings .audio-toggle.is-on:active,
+#app .v10-speed-opt.is-on:active {
+  background-color: #FAEDD3 !important;
+  box-shadow: var(--v13-shadow-press) !important;
+}
+
+/* =====================================================================
+   5. 버튼 안쪽 글자·보조 라벨 — 모두 같은 먹빛 계열로
+   ===================================================================== */
+#app .decision-option strong,
+#app .decision-option small,
+#app .double-offer__button span,
+#app .double-offer__button strong,
+#app .v5-undo-chip .v5-undo-label,
+#app .v5-undo-chip .v5-undo-sub,
+#app .v5-toggle-btn,
+#app .action-chip--auto .auto-control__title,
+#app .action-chip--auto .auto-control__state,
+#app .sound-control span,
+#app .reward-pill span,
+#app .claim-all-btn span,
+#v5-creator-shade .btn span {
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+}
+#app .decision-option strong,
+#app .decision-option small { color: inherit !important; }
+#app .decision-option small { opacity: .88 !important; }
+#app .double-offer__button span,
+#app .double-offer__button strong { color: inherit !important; }
+#app .double-offer__button strong { text-shadow: none !important; background: none !important; }
+/* '묻고 더블로' ::after '눌러 도전!' 태그 — 진홍 틴트 알약 */
+#app .double-offer__button.v8-hw.v9-btn::after {
+  border: 1px solid var(--v13-crimson-line) !important;
+  background: var(--v13-crimson-tint) !important;
+  color: var(--v13-crimson-ink) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+#app .v5-undo-chip .v5-undo-label { color: inherit !important; }
+#app .v5-undo-chip .v5-undo-sub { color: var(--v13-ink-soft) !important; opacity: 1 !important; }
+#app .v12-ingame-speed .v12-speed-cap { color: var(--v13-ink-soft) !important; opacity: 1 !important; }
+#app .v12-ingame-speed .v12-speed-val { color: var(--v13-ink) !important; }
+#app .scene--home .sound-control.v10-speed-quick .v10-sq-cap { color: var(--v13-ink-soft) !important; opacity: 1 !important; }
+#app .scene--home .sound-control.v10-speed-quick .v10-sq-val { color: var(--v13-ink) !important; }
+#app .scene--game .v12-ingame-speed.is-fast .v12-speed-cap,
+#app .scene--home .sound-control.v10-speed-quick.is-fast .v10-sq-cap { color: var(--v13-amber-ink) !important; }
+#app .scene--game .v12-ingame-speed.is-fast .v12-speed-val,
+#app .scene--home .sound-control.v10-speed-quick.is-fast .v10-sq-val { color: var(--v13-amber-ink) !important; }
+
+/* 자동치기 꺼짐/켜짐 상태 알약: 진한 반전 알약을 작은 종이 알약으로 */
+#app .scene--game .hand-workspace .action-chip--auto .auto-control__state,
+#app .scene--game .hand-workspace .action-chip--auto.v8-hw.v9-btn .auto-control__state {
+  background: var(--v13-ivory) !important;
+  color: var(--v13-ink-soft) !important;
+  box-shadow: inset 0 0 0 1px var(--v13-line) !important;
+  text-shadow: none !important;
+}
+#app .scene--game .hand-workspace .action-chip--auto.is-on .auto-control__state,
+#app .scene--game .hand-workspace .action-chip--auto.v8-hw.v9-btn.is-on .auto-control__state,
+#app .scene--game .hand-workspace .action-chip--auto[aria-pressed="true"] .auto-control__state {
+  background: var(--v13-ivory) !important;
+  color: var(--v13-amber-ink) !important;
+  box-shadow: inset 0 0 0 1px var(--v13-amber-line) !important;
+  text-shadow: none !important;
+}
+#app .scene--game .hand-workspace .action-chip--auto .auto-control__icon { border-color: #CDBFA9 !important; border-top-color: transparent !important; }
+#app .scene--game .hand-workspace .action-chip--auto.is-on .auto-control__icon { border-color: #D9B566 !important; border-top-color: transparent !important; }
+
+/* v12 인게임 속도 토글: 호박 그라디언트 대신 앰버 틴트, 누름 그림자는 얇게 */
+#app .scene--game .v12-ingame-speed:active {
+  box-shadow: var(--v13-shadow-press) !important;
+}
+#app .scene--game .v12-ingame-speed:focus-visible {
+  outline: 2px solid rgba(185, 50, 40, .55) !important;
+  outline-offset: 2px !important;
+}
+
+/* 로비 출석·임무 알약: 금빛 글로우·펄스 제거, 붉은 점(pill-dot)은 유지 */
+#app .scene--home .reward-pill,
+#app .scene--home .reward-pill.has-reward {
+  border: 1px solid var(--v13-line) !important;
+  border-radius: var(--v13-radius) !important;
+  background-color: var(--v13-ivory) !important;
+  background-image: none !important;
+  color: var(--v13-ink) !important;
+  text-shadow: none !important;
+  box-shadow: var(--v13-shadow) !important;
+  animation: none !important;
+  filter: none !important;
+}
+#app .scene--home .reward-pill:active { transform: translateY(1px) !important; box-shadow: var(--v13-shadow-press) !important; filter: brightness(.985) !important; }
+#app .scene--home .reward-pill .reward-pill__mark {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+/* 인게임 '자동치기/무르기' 등 v9-btn--brass 호버·활성 잔여 글로우 제거 */
+#app .v8-hw.v9-btn.v9-btn--brass.is-on { --v9-glow: 0 0 0 0 rgba(0, 0, 0, 0); }
+
+/* =====================================================================
+   6. 상단 원형 아이콘 버튼 (홈 · 도감 · 도움말 · 제작자 정보 · 모달 닫기 · 시작 화면 홈)
+      같은 아이보리 + 얇은 헤어라인 + 은은한 그림자, 원형 반경은 유지
+   ===================================================================== */
+#app .game-top .nav-round.v9-icon,
+#app .game-top .nav-round.v9-icon[data-action="home"],
+#app .game-top .nav-round.v9-icon[data-action="cardbook"],
+#app .game-top .nav-round.v9-icon[data-action="help"],
+#app .v5-info-btn.v9-icon,
+#app .gallery-close.v9-icon,
+#v5-creator-shade .gallery-close.v9-icon,
+#app .opening-top .nav-round {
+  border: 1px solid var(--v13-line) !important;
+  border-radius: 999px !important;
+  background-color: var(--v13-ivory) !important;
+  background-image: none !important;
+  color: var(--v13-ink) !important;
+  text-shadow: none !important;
+  box-shadow: var(--v13-shadow) !important;
+}
+#app .game-top .nav-round.v9-icon:hover,
+#app .v5-info-btn.v9-icon:hover,
+#app .gallery-close.v9-icon:hover,
+#v5-creator-shade .gallery-close.v9-icon:hover,
+#app .opening-top .nav-round:hover {
+  transform: none !important;
+  filter: none !important;
+  background-color: #FBF7EE !important;
+}
+#app .game-top .nav-round.v9-icon:active,
+#app .v5-info-btn.v9-icon:active,
+#app .gallery-close.v9-icon:active,
+#v5-creator-shade .gallery-close.v9-icon:active,
+#app .opening-top .nav-round:active {
+  transform: translateY(1px) !important;
+  filter: brightness(.985) !important;
+  box-shadow: var(--v13-shadow-press) !important;
+}
+#app .game-top .nav-round.v9-icon:focus-visible,
+#app .v5-info-btn.v9-icon:focus-visible,
+#app .gallery-close.v9-icon:focus-visible,
+#v5-creator-shade .gallery-close.v9-icon:focus-visible,
+#app .opening-top .nav-round:focus-visible {
+  outline: 2px solid rgba(185, 50, 40, .55) !important;
+  outline-offset: 2px !important;
+}
+#app .opening-top .nav-round { border-radius: 50% !important; }
+
+/* =====================================================================
+   7. 로비 상단 배지 · 하단 크레딧 — 같은 종이 칩 DNA
+   ===================================================================== */
+#app .scene--home .home-badge,
+#v5-lobby-credit.v5-credit {
+  border: 1px solid var(--v13-line) !important;
+  border-radius: var(--v13-radius) !important;
+  background-color: var(--v13-ivory) !important;
+  background-image: none !important;
+  color: var(--v13-ink) !important;
+  text-shadow: none !important;
+  box-shadow: var(--v13-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#v5-lobby-credit.v5-credit:active {
+  transform: translateY(1px) !important;
+  box-shadow: var(--v13-shadow-press) !important;
+  filter: brightness(.985) !important;
+}
+
+/* =====================================================================
+   8. 시작(선 정하기) 화면 — 건너뛰기 버튼도 같은 칩, 최소 터치 44px(히트 슬롭)
+   ===================================================================== */
+#app .opening-skip {
+  position: relative !important;
+  z-index: 1;
+}
+#app .opening-skip::after {
+  content: '' !important;
+  position: absolute !important;
+  inset: -5px 0 !important;
+  background: transparent !important;
+  pointer-events: auto;
+}
+
+/* =====================================================================
+   9. 모션 최소화
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  #app .v8-hw.v9-btn,
+  #app a.v9-btn,
+  #app .v12-ingame-speed,
+  #app .v10-speed-opt,
+  #app .audio-settings .audio-toggle,
+  #app .audio-settings .audio-mute-all,
+  #app .scene--game .decision-review button[data-action="decision-return"],
+  #app .scene--game .special-controls .action-chip,
+  #app .opening-skip,
+  #v5-creator-shade .v8-hw.v9-btn,
+  #v5-creator-shade a.v9-btn { transition: none !important; }
+  #app .v8-hw.v9-btn:active,
+  #app .scene--game .special-controls .action-chip:active { transform: none !important; }
+  #app .game-top .nav-round.v9-icon:active,
+  #app .v5-info-btn.v9-icon:active,
+  #app .gallery-close.v9-icon:active { transform: none !important; }
+}

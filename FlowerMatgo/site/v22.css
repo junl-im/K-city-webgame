@@ -1,0 +1,228 @@
+/* =====================================================================
+   토몽이맞고 v22 — 실기기 제보 3건 긴급 수정 + 전수 UI/대비 점검
+
+   1) 홈 '임무' 빨간 알림 배지 잘림 (실기기 10391)
+      - 원인: .reward-pill 이 v9 버튼 클래스(.v8-hw.v9-btn)의 overflow:hidden 을 물려받아
+        우상단 모서리 밖으로 나온 .pill-count(수령 가능 임무 수)가 잘렸다.
+      - 해법: .scene--home .reward-pill overflow:visible 복원 + 배지 위치를 모서리에 정렬(z-index).
+   2) 상대 HUD 우하단 금색 별(별) 제거 (실기기 10395)
+      - 정체: 장식용 반짝이 스프라이트 .opponent-hud__sparkle.v6-ic.v6-ic--spark
+        (assets/v6/petal-sheet.webp 0% 100%). right:-5px; bottom:-7px; z-index:4;
+        animation: opponent-sparkle. 390px 폭에서 HUD(하단 102px) 밖 111px까지 내려와
+        아래 획득패 랙 위에 겹쳤다 -> v22 에서 숨김(aria-hidden 장식, 기능 영향 0).
+   3) 정산 미리보기 pill — 밝은 폭포 배경 위 저대비(노란 -> 30점·3,000냥) 수정
+      - 반투명 한지+블러 배경 -> 진한 옻칠 먹빛 캡슐(#2a170d) + 금테 + 고대비 텍스트.
+        (base #ffe3a3 13.7:1 · mult #fff4d6/#8a2415 8.2:1 · final #ffd75e 12.3:1)
+   4) 상대 점수 배지 '6 / 점' 세로 줄바꿈 -> 한 줄 '6점' 캡슐
+      - .score-badge 를 row flex + nowrap, 1자리는 기존 원형 크기(41px) 유지,
+        2자리 이상은 옆으로 자연스럽게 넓어지는 알약이 된다.
+   5) 전 화면 대비 점검 보강 (홈·게임·임무·출석·도감·족보·결과·설정)
+      - 모달 영문 eyebrow · 출석 DAY 라벨/PT/오늘 도장 · 시즌패스 Lv·D-day · 제작자 eyebrow ·
+        게임 메시지 · 획득패 카운터 라벨 · 판정 배수 칩 · 결정 타이머 숫자 · 빈 갤러리 문구.
+
+   - 새 이미지 0 · SVG 0 · 그라디언트 신규 0 · 외부 주소 0 · 저장값/로직 변경 0
+   - 바닥패(거대 카드) 수정은 v22.js 가 맡는다(v20.js 무수정)
+   ===================================================================== */
+
+/* =====================================================================
+   1. 홈 '출석·임무' 알림(점·카운트 배지) 잘림 0px
+   ===================================================================== */
+#app .scene--home .reward-pill.reward-pill,
+#app .scene--home .reward-pill.reward-pill.has-reward {
+  overflow: visible !important;
+}
+#app .scene--home .reward-pill .pill-dot {
+  z-index: 3 !important;
+}
+#app .scene--home .reward-pill.reward-pill--missions .pill-count {
+  top: -7px !important;
+  right: -5px !important;
+  z-index: 4 !important;
+}
+/* 배지가 모서리 밖으로 나오므로 안쪽 여백을 줄여 알약 폭을 아껴 쓴다 */
+#app .scene--home .reward-pill--missions.has-reward {
+  padding-right: 13px !important;
+}
+
+/* =====================================================================
+   2. 상대 HUD 장식 금색 별(.opponent-hud__sparkle) 숨김 — 획득패 랙 겹침 제거
+   ===================================================================== */
+#app .scene--game .opponent-hud .opponent-hud__sparkle {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+/* =====================================================================
+   3. 정산 미리보기 pill — 먹빛 옻칠 캡슐 · 고대비
+   ===================================================================== */
+#app .scene--game .preview-pill {
+  background-color: #2a170d !important;
+  background-image: none !important;
+  border: 1px solid #d9a961 !important;
+  color: #fff1d2 !important;
+  text-shadow: none !important;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 196, .18), 0 2px 7px rgba(10, 5, 2, .42) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#app .scene--game .preview-pill.has-mult {
+  border-color: #ffd27e !important;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 196, .22), 0 0 0 1px rgba(255, 210, 126, .30), 0 2px 8px rgba(10, 5, 2, .48) !important;
+}
+#app .scene--game .preview-pill__base {
+  color: #ffe3a3 !important;
+}
+#app .scene--game .preview-pill__mults em {
+  background-color: #8a2415 !important;
+  background-image: none !important;
+  color: #fff4d6 !important;
+  border: 1px solid rgba(255, 214, 150, .42) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+#app .scene--game .preview-pill__final {
+  color: #fff6e2 !important;
+}
+#app .scene--game .preview-pill__final b {
+  color: #ffd75e !important;
+  text-shadow: none !important;
+}
+#app .scene--game .preview-pill__final .v6-ic--arrow-right {
+  opacity: 1 !important;
+  filter: brightness(1.9) saturate(.8);
+}
+
+/* =====================================================================
+   4. 상대 점수 배지 — '6점' 한 줄 캡슐 (2자리 이상은 알약으로 확장)
+   ===================================================================== */
+#app .scene--game .opponent-hud .score-badge {
+  flex-direction: row !important;
+  align-items: baseline !important;
+  justify-content: center !important;
+  gap: 1px !important;
+  aspect-ratio: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  min-width: 39px !important;
+  width: auto !important;
+  padding: 5px 8px 4px !important;
+  border-radius: 999px !important;
+  white-space: nowrap !important;
+  line-height: 1 !important;
+}
+#app .scene--game .opponent-hud .score-badge strong,
+#app .scene--game .opponent-hud .score-badge small {
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  line-height: 1 !important;
+}
+#app .scene--game .opponent-hud .score-badge strong {
+  text-align: left !important;
+}
+#app .scene--game .opponent-hud .score-badge small {
+  font-size: 11px !important;
+}
+
+/* =====================================================================
+   5. 전수 스캔에서 잡힌 저대비 텍스트 보강 (실측 4.5:1 이상)
+   ===================================================================== */
+/* 모달 영문 eyebrow (홈·게임 공통) — 4.16 -> 5.87 */
+#app .modal-box .v4m-head .eyebrow,
+#app .modal-box:is(.attend-box,.missions-box,.guide-box,.help-box,.cardbook-box,.audio-settings,.gallery-box,.flower-exit-box) .eyebrow {
+  color: #9a3f2b !important;
+}
+/* 제작자 정보 모달 eyebrow — 3.36 -> 5.75 */
+#v5-creator-shade .v5-creator-eyebrow {
+  color: #9a3f2b !important;
+}
+/* 출석부: DAY 라벨 · PT · 오늘 도장 */
+#app .attend-box[data-v4] .attend-day__label { color: #7d4e1c !important; }
+#app .attend-box[data-v4] .attend-day__pt { color: #1b6650 !important; }
+#app .attend-box[data-v4] .attend-day__stamp {
+  background: #b93a22 !important;
+  background-image: none !important;
+  color: #fff !important;
+}
+/* 시즌 패스: Lv.1 · D-day */
+#app .missions-box[data-v4] .season-pass__lv {
+  background: #a8321c !important;
+  background-image: none !important;
+  color: #fff !important;
+}
+#app .missions-box[data-v4] .season-pass__dday {
+  background: #fff3d6 !important;
+  color: #4a2804 !important;
+  border-color: #9c5a12 !important;
+}
+/* 결과·판정 모달: 배수 칩 · 결정 타이머 숫자 */
+#app .modal-box[data-v4] .dp-chip--mult {
+  background: #9c2a16 !important;
+  background-image: none !important;
+  color: #fff4d8 !important;
+  border-color: #e8b985 !important;
+}
+#app .modal-box[data-v4] .decision-timer strong { color: #a82a18 !important; }
+/* 갤러리 빈 상태 문구 */
+#app .gallery-box[data-v4] .gallery-empty { color: #6f5a42 !important; }
+/* 인게임 메시지 줄 — 반투명 한지 위 글자를 진하게 */
+#app .scene--game .game-message {
+  background: rgba(255, 250, 240, .90) !important;
+  color: #3b2a17 !important;
+}
+/* 인게임 획득 카운터 라벨(광·열·띠·피) */
+#app .scene--game .capture-counter i {
+  color: #6b4306 !important;
+}
+
+
+/* 홈 알림 배지 숫자 — 흰 글씨가 4.5:1 이상이 되도록 진홍 단색으로 */
+#app .scene--home .reward-pill.reward-pill .pill-count {
+  background: #c02618 !important;
+  background-image: none !important;
+  text-shadow: none !important;
+}
+#app .scene--home .reward-pill.reward-pill .pill-count {
+  font-size: 11.5px !important;
+}
+
+/* 좁은 폰: '남은 패 13' 두 자리 라벨이 field-row 왼쪽 가장자리에 1.5px 잘리던 것 — 라벨을 살짝 슬림하게 */
+@media (max-width: 650px) {
+  #app .scene--game .deck-pile small {
+    padding-left: 2px !important;
+    padding-right: 2px !important;
+    letter-spacing: -.2px !important;
+  }
+}
+@media (max-width: 380px) {
+  #app .scene--game .deck-pile small {
+    padding-left: 1px !important;
+    padding-right: 1px !important;
+    letter-spacing: -.3px !important;
+  }
+}
+
+/* 좁은 폭(≤380px): 모달 eyebrow 가 말줄임(…)으로 잘리지 않게 자간·크기 미세 축소 */
+@media (max-width: 380px) {
+  #app .v4m-head .eyebrow {
+    font-size: 12.5px !important;
+    letter-spacing: .2px !important;
+  }
+}
+
+/* =====================================================================
+   5-2. 바닥패 마지막 부분 줄 가운데 정렬 (v22.js 가 --v22-shift 부여)
+   - 1·2·3·4묶음: 4열 고정 + 한 줄 가운데 / 5~7·9~11 등: 마지막 줄만 가운데
+   ===================================================================== */
+/* v20 이 1~3열(거대 카드) 계획을 쓰는 순간에는 시프트를 끈다 -> v20 의 실제 rect 실측을 방해하지 않는다 */
+#app .scene--game .floor-area[data-v20-fit]:not([data-v20-cols="1"]):not([data-v20-cols="2"]):not([data-v20-cols="3"]) > [data-v22-t] {
+  position: relative;
+  left: var(--v22-shift, 0px);
+}
+
+/* =====================================================================
+   6. 모션 최소화
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  #app .scene--home .reward-pill .pill-dot,
+  #app .scene--home .reward-pill .pill-count { animation: none !important; }
+}

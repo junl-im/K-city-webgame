@@ -1,0 +1,391 @@
+/* =====================================================================
+   토몽이맞고 v20 - 바닥패 3줄 잘림 근본 수정 + 특수 연출 배너 고급 리디자인
+
+   1) 바닥패 (실기기 10342 제보: 8장이 3+3+2 세 줄로 쌓이며 위아래 잘림)
+      - 원인: v19.js 는 floor.clientWidth(정수 반올림)로만 --v19-cw 를 계산했다.
+        실기기 폭 413px 에서 실제 344.7px -> 345px 로 읽고 4x83+3x3=341px 로 판단했지만
+        실제 내용 폭은 340.7px 라 넷째 장이 다음 줄로 밀려 3줄이 되고,
+        align-content:center + overflow:hidden 이 위아래를 30.6px 씩 잘랐다.
+      - 해법: .floor-area 를 명시 그리드로 바꿔 줄 수를 고정하고, v20.js 가 실제 소수점 치수에서
+        카드 폭/높이를 역산(여유 0.75px)한 뒤 실제 카드 rect 로 잘림 0.0px 를 재검증(1px 씩 감소 재시도).
+      - 단일 진실 CSS 변수: --v20-cols / --v20-cw / --v20-ch / --v20-colw / --v20-rowh / --v20-gap-x / --v20-gap-y
+      - 8장=4x2 고정 / 9~12장=4x3 / 13~16장=6x3 (아주 짧은 화면만 6x2 / 8x2)
+
+   2) 특수 연출 배너 (.cutin-banner: 따닥! 쪽! 쓸! 폭탄! 흔들기! 고! ...)
+      - 걷어 낸 것: 풀스크린 썬버스트(.v8-rays), 화면을 가로지르는 붉은 띠(__glow),
+        금색 직선(__stroke), 히트 플래시(.v8-hitflash), 번개/충격링/아우라/광택 스윕
+      - 새 모습: 옻칠 버건디/먹청 + 금박 헤어라인 컴팩트 현판(높이 약 66~80px).
+        유형별 은은한 포인트 색, 20px 花 금박 미니 낙관, Rani Jua 한글 타이틀(깔끔한 그림자 1겹),
+        Pretendard 800 보조 문구 1줄, 금가루 10개(짧게) + 벚꽃잎 5개만 가볍게.
+
+   3) event-list 메시지 (.central-event) - 같은 현판 톤으로 통일. 컷인 배너가 떠 있는 동안에는
+      같은 내용이 겹치지 않도록 숨긴다. 턴 알림(.turn-notice)은 슬림 먹빛 알약.
+
+   - 벡터 이미지 0 - 기존 파일 무수정 (index.html 만 v20.css/v20.js 링크 + 버전)
+   - 저장값/로직/이벤트/ARIA 변경 0
+   ===================================================================== */
+
+/* =====================================================================
+   1. 바닥패 그리드 - v20.js 계산과 100% 결합 (폰 폭 <=650px)
+   ===================================================================== */
+@media (max-width: 650px) {
+  #app .scene--game .floor-area[data-v20-fit] {
+    display: grid !important;
+    grid-template-columns: repeat(var(--v20-cols, 4), var(--v20-colw, var(--v20-cw, 60px))) !important;
+    grid-auto-rows: var(--v20-rowh, var(--v20-ch, 82px)) !important;
+    grid-auto-flow: row !important;
+    justify-content: center !important;
+    align-content: center !important;
+    justify-items: center !important;
+    align-items: center !important;
+    gap: var(--v20-gap-y, 4px) var(--v20-gap-x, 3px) !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  /* v19 의 [data-v19-cw] 카드 폭 규칙보다 뒤에 & 더 높은 우선순위 */
+  #app .scene--game .floor-area[data-v20-fit][data-v20-fit] .hwatu {
+    width: var(--v20-cw) !important;
+    max-width: var(--v20-cw) !important;
+    height: var(--v20-ch) !important;
+    margin: 0 !important;
+    justify-self: center !important;
+    align-self: center !important;
+  }
+  #app .scene--game .floor-area[data-v20-fit][data-v20-fit] > .floor-pile {
+    width: var(--v20-colw) !important;
+    height: var(--v20-rowh) !important;
+    margin: 0 !important;
+    padding: 7px 5px !important;
+    justify-self: center !important;
+    align-self: center !important;
+    justify-items: center !important;
+    align-items: center !important;
+  }
+}
+
+/* =====================================================================
+   2. 특수 연출 배너 (.cutin-banner) - 컴팩트 옻칠 현판
+      우선순위: body + .cutin-banner + .v8-cutin-plaque x2 + [data-v8cut] = (0,5,1)
+      -> v7.css 의 .cutin-banner.v7-go-cutin.v7-go-tier-N (0,4,0) 를 이긴다
+   ===================================================================== */
+
+/* --- 2-1. 거친 풀스크린 연출은 모두 걷어 낸다 --- */
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque[data-v8cut] .cutin-banner__glow,
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque[data-v8cut] .v8-rays,
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque[data-v8cut] .v8-hitflash,
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque[data-v8cut] .cutin-banner__stroke,
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque[data-v8cut] .v7-go-ring,
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque[data-v8cut] .v7-go-aura,
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque[data-v8cut] .v7-go-bolts,
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque[data-v8cut] .v7-go-sheen {
+  display: none !important;
+}
+
+/* --- 2-2. 유형별 옻칠 팔레트 (단일 톤 + 금박 헤어라인) --- */
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque {
+  --v20-bg: #44140f;
+  --v20-line: #d6b06a;
+  --v20-ink: #fff4d8;
+  --v20-sub: #f0dab0;
+}
+body .cutin-banner.v8-cutin-plaque.v8-cutin--jjok,
+body .cutin-banner.v8-cutin-plaque.v8-cutin--ttadak {
+  --v20-bg: #49150f;
+  --v20-line: #dcb56e;
+  --v20-ink: #fff5da;
+  --v20-sub: #f2dcb2;
+}
+body .cutin-banner.v8-cutin-plaque.v8-cutin--ppeok {
+  --v20-bg: #1d2430;
+  --v20-line: #b6b0d6;
+  --v20-ink: #f5f0ff;
+  --v20-sub: #d8d1ec;
+}
+body .cutin-banner.v8-cutin-plaque.v8-cutin--sweep,
+body .cutin-banner.v8-cutin-plaque.v8-cutin--bomb {
+  --v20-bg: #3a1a0b;
+  --v20-line: #e0b26c;
+  --v20-ink: #fff2cf;
+  --v20-sub: #f1d7a8;
+}
+body .cutin-banner.v8-cutin-plaque.v8-cutin--shake {
+  --v20-bg: #0e2a25;
+  --v20-line: #c9c18c;
+  --v20-ink: #f5f4de;
+  --v20-sub: #d7dac0;
+}
+body .cutin-banner.v8-cutin-plaque.v8-cutin--go,
+body .cutin-banner.v8-cutin-plaque.v8-cutin--go-high {
+  --v20-bg: #2c1509;
+  --v20-line: #e3bd76;
+  --v20-ink: #ffefc4;
+  --v20-sub: #eed4a2;
+}
+/* 상대(rival) 배너는 살짝 식은 톤으로 구분 */
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque.cutin-banner--rival[data-v8cut] .cutin-banner__ribbon {
+  filter: saturate(.8) hue-rotate(-8deg) brightness(.94) !important;
+}
+
+/* --- 2-3. 현판(리본) - 가로형 컴팩트, 회전 없음, 금박 1px 헤어라인 --- */
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque[data-v8cut] .cutin-banner__ribbon {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: auto auto !important;
+  grid-template-rows: auto auto !important;
+  align-items: center !important;
+  justify-items: start !important;
+  column-gap: 9px !important;
+  row-gap: 0 !important;
+  width: max-content !important;
+  max-width: min(calc(100vw - 24px), 380px) !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 9px 20px 8px 12px !important;
+  transform: none !important;
+  clip-path: none !important;
+  border: 1px solid var(--v20-line, #d6b06a) !important;
+  border-radius: 14px !important;
+  background: var(--v20-bg, #44140f) !important;
+  background-image: none !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 238, 200, .16),
+    inset 0 0 0 1px rgba(18, 7, 3, .55),
+    0 2px 0 rgba(20, 8, 4, .34),
+    0 7px 16px rgba(16, 6, 2, .36) !important;
+  filter: none !important;
+  overflow: visible !important;
+  animation: v20-ribbon-in 1.06s cubic-bezier(.2, .82, .28, 1) both !important;
+}
+@keyframes v20-ribbon-in {
+  0% { opacity: 0; transform: translateY(6px) scale(.94); }
+  13% { opacity: 1; transform: translateY(-1px) scale(1.015); }
+  24%, 78% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-4px) scale(.985); }
+}
+
+/* --- 2-4. 花 낙관 - 43px 금덩어리에서 20px 금박 헤어라인 미니 낙관으로 --- */
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque[data-v8cut] .cutin-banner__seal {
+  grid-column: 1 !important;
+  grid-row: 1 / span 2 !important;
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 20px !important;
+  height: 20px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+  border: 1px solid rgba(232, 197, 130, .72) !important;
+  border-radius: 5px !important;
+  background: transparent !important;
+  background-image: none !important;
+  color: #e9cc95 !important;
+  font-family: 'Rani Jua', 'Malgun Gothic', serif !important;
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  z-index: 2 !important;
+}
+
+/* --- 2-5. 타이틀 - Rani Jua, 깔끔한 그림자 2겹(blur 5px) --- */
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque[data-v8cut] .cutin-banner__text {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  align-self: end !important;
+  position: relative !important;
+  z-index: 2 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--v20-ink, #fff4d8) !important;
+  font-family: 'Rani Jua', 'Pretendard', 'Malgun Gothic', sans-serif !important;
+  font-size: clamp(27px, 8.4vw, 40px) !important;
+  font-weight: 400 !important;
+  line-height: 1.06 !important;
+  letter-spacing: .01em !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: 0 1px 0 rgba(22, 8, 4, .92), 0 2px 5px rgba(0, 0, 0, .32) !important;
+}
+
+/* --- 2-6. 보조 문구 - Pretendard 800 1줄, 그림자 1겹(blur 0) --- */
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque[data-v8cut] .cutin-banner__sub {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  align-self: start !important;
+  position: relative !important;
+  z-index: 2 !important;
+  margin: 1px 0 0 !important;
+  padding: 0 !important;
+  color: var(--v20-sub, #f0dab0) !important;
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif !important;
+  font-size: clamp(11px, 3vw, 12.5px) !important;
+  font-weight: 800 !important;
+  line-height: 1.18 !important;
+  letter-spacing: -.1px !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+  text-shadow: 0 1px 0 rgba(18, 6, 3, .86) !important;
+}
+
+/* --- 2-7. 고+ 배수 배지 - 타이틀 옆 작은 금테 알약 (3고+ 에서만, 현판 높이 유지) --- */
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque[data-v8cut] .v7-go-mult {
+  grid-column: 3 !important;
+  grid-row: 1 / span 2 !important;
+  align-self: center !important;
+  justify-self: start !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  margin: 0 0 0 2px !important;
+  padding: 2px 9px 3px 5px !important;
+  border: 1px solid rgba(232, 197, 130, .72) !important;
+  border-radius: 999px !important;
+  background: rgba(255, 232, 186, .10) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: #ffe7b0 !important;
+  font-family: 'Rani Jua', 'Pretendard', sans-serif !important;
+  font-size: clamp(12.5px, 3.4vw, 15px) !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  letter-spacing: .2px !important;
+  transform: none !important;
+  text-shadow: 0 1px 0 rgba(16, 6, 3, .8) !important;
+  animation: none !important;
+}
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque[data-v8cut] .v7-go-mult__spark {
+  width: 13px !important;
+  height: 13px !important;
+  filter: none !important;
+}
+
+/* --- 2-8. 금가루 - 10개, 짧게 가볍게 --- */
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque[data-v8cut] .cutin-banner__spark {
+  width: 5px !important;
+  height: 5px !important;
+  --reach: calc(54px + (var(--i) % 3) * 15px) !important;
+  box-shadow: none !important;
+}
+
+/* --- 2-9. 벚꽃잎 - 10개 -> 5개만, 27% 작게, 짧은 궤적으로 --- */
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque[data-v8cut] .v8-petals .v8-petal {
+  width: calc(var(--sz, 14px) * .73) !important;
+  height: calc(var(--sz, 14px) * .73) !important;
+  margin: calc(var(--sz, 14px) * -.365) 0 0 calc(var(--sz, 14px) * -.365) !important;
+  filter: drop-shadow(0 1px 1px rgba(60, 20, 4, .3)) !important;
+  animation: v20-petal-fly calc(var(--dur, 780ms) * .95) cubic-bezier(.18, .7, .3, 1) var(--d, 0ms) both !important;
+}
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque[data-v8cut] .v8-petals .v8-petal:nth-child(n+6) {
+  display: none !important;
+}
+@keyframes v20-petal-fly {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(.4); }
+  14% { opacity: .92; }
+  60% { opacity: .8; transform: translate(calc(var(--dx, 40px) * .4), calc(var(--dy, -30px) * .4 + 8px)) rotate(calc(var(--rot, 120deg) * .4)) scale(.95); }
+  100% { opacity: 0; transform: translate(calc(var(--dx, 40px) * .58), calc(var(--dy, -30px) * .58 + 14px)) rotate(calc(var(--rot, 120deg) * .58)) scale(var(--sz2, .9)); }
+}
+
+/* --- 2-10. 모션 최소화 - 정적 현판 그대로 보이게 --- */
+@media (prefers-reduced-motion: reduce) {
+  body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque[data-v8cut] .cutin-banner__ribbon {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque[data-v8cut] .v8-petals,
+  body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque[data-v8cut] .cutin-banner__spark {
+    display: none !important;
+  }
+}
+
+/* =====================================================================
+   3. event-list 메시지 (.central-event) - 같은 옻칠 현판 톤으로 통일
+   ===================================================================== */
+#app > .game-foreground-event.central-event.central-event:not(.turn-notice) {
+  box-sizing: border-box !important;
+  width: auto !important;
+  max-width: min(calc(100vw - 24px), 360px) !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 9px 22px 8px !important;
+  border: 1px solid #d6b06a !important;
+  border-radius: 14px !important;
+  background: #44140f !important;
+  background-image: none !important;
+  color: #fff1d2 !important;
+  font-family: 'Rani Jua', 'Pretendard', 'Malgun Gothic', sans-serif !important;
+  font-size: clamp(22px, 6.4vw, 32px) !important;
+  font-weight: 400 !important;
+  line-height: 1.15 !important;
+  letter-spacing: .01em !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  overflow-wrap: anywhere !important;
+  word-break: keep-all !important;
+  text-shadow: 0 1px 0 rgba(22, 8, 4, .92), 0 2px 5px rgba(0, 0, 0, .32) !important;
+  filter: none !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 238, 200, .16),
+    inset 0 0 0 1px rgba(18, 7, 3, .55),
+    0 2px 0 rgba(20, 8, 4, .34),
+    0 7px 16px rgba(16, 6, 2, .36) !important;
+}
+#app > .game-foreground-event.central-event.central-event.central-event--long:not(.turn-notice) {
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif !important;
+  font-size: clamp(12.5px, 3.5vw, 15px) !important;
+  font-weight: 800 !important;
+  line-height: 1.38 !important;
+  letter-spacing: -.1px !important;
+  padding: 8px 15px !important;
+  color: #f4e2bf !important;
+  white-space: normal !important;
+  text-shadow: 0 1px 0 rgba(18, 6, 3, .86) !important;
+}
+/* 컷인 배너가 떠 있는 동안에는 같은 사건 문구를 겹쳐 보여 주지 않는다 */
+body:has(.cutin-banner) #app > .game-foreground-event.central-event.central-event:not(.turn-notice) {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+/* --- 3-2. 턴 알림 (내 차례! / 상대 차례!) - 슬림 먹빛 알약 --- */
+#app > .game-foreground-event.central-event.central-event.turn-notice {
+  box-sizing: border-box !important;
+  width: auto !important;
+  max-width: min(calc(100vw - 24px), 320px) !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 7px 22px 6px !important;
+  border: 1px solid rgba(214, 176, 106, .78) !important;
+  border-radius: 999px !important;
+  background: rgba(36, 22, 14, .88) !important;
+  background-image: none !important;
+  color: #fff0c8 !important;
+  font-family: 'Rani Jua', 'Pretendard', 'Malgun Gothic', sans-serif !important;
+  font-size: clamp(20px, 5.8vw, 28px) !important;
+  font-weight: 400 !important;
+  line-height: 1.12 !important;
+  letter-spacing: .01em !important;
+  text-align: center !important;
+  text-shadow: 0 1px 0 rgba(16, 6, 3, .9) !important;
+  filter: none !important;
+  box-shadow: 0 4px 12px rgba(12, 5, 2, .32) !important;
+}
+
+/* --- 3-3. 모션 최소화 - 정적 현판/알약 그대로 보이게 --- */
+@media (prefers-reduced-motion: reduce) {
+  #app > .game-foreground-event.central-event.central-event:not(.turn-notice),
+  #app > .game-foreground-event.central-event.central-event.turn-notice {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}
+

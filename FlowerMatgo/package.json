@@ -4,9 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "build": "vite build",
-    "test": "vitest run"
+    "dev": "vite site --host 0.0.0.0",
+    "build": "node scripts/build-tomongi-v23.mjs",
+    "test": "node scripts/verify-tomongi-v23.mjs",
+    "test:legacy": "vitest run"
   },
   "devDependencies": {
     "vite": "7.3.6",

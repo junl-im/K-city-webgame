@@ -28,21 +28,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: FlowerMatgo/package-lock.json
-      - name: Install
-        run: npm ci --no-audit --no-fund
-      - name: Verify approved character card artwork
-        shell: bash
-        run: |
-          test -s public/assets/hwatu-character-original-v19.webp
-          test -s public/assets/flower-game-floor-mat-v18.webp
-      - name: Run gameplay and mobile regression tests
+      - name: Verify Tomongi Matgo v23 source and links
         run: npm test
-      - name: Build web game
+      - name: Build standalone release
         run: npm run build
       - name: Verify built game
-        shell: bash
-        run: |
-          test -s dist/index.html
-          test -s dist/assets/hwatu-character-original-v19.webp
+        run: test -s dist/index.html && test -s dist/v23.js && test -s dist/assets/title-logo-tomongimatgo-v3.webp

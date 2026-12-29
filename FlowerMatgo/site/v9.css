@@ -1,0 +1,522 @@
+/* =====================================================================
+   토몽이맞고 v9 — 슬림·세련 모던 맞고 UI
+   (2025–2026 피망 뉴맞고 · 한게임 신맞고 · 카카오프렌즈 맞고 감성의 세미 플랫 버튼)
+   1) v8 하드웨어(2.5px 에스프레소 베젤 · 이중 금박 · 5px 3D 립 · 플라스틱 스페큘러 돔 · 셰인) 제거 ->
+      1px 단일 헤어라인 + 매끈한 그라디언트 + 소프트 엘리베이션(0 2px 6px rgba(0,0,0,.16)) + 1.5px 프레스
+   2) 광박/피박/멍따 인장 · 결과 카드 인장: 1.5px 진홍/금박 단일 헤어라인으로 슬림화 (인장 판독성 유지)
+   3) 상단 원형 아이콘 · 홈 배지 · 크레딧 · 박 칩: 가벼운 실크 아이보리 + 단일 헤어라인
+   0 SVG · 0 유니코드 임시 아이콘. Loads after v8.css; #app + .v9-btn/.v9-icon 로 확실히 덮는다.
+   ===================================================================== */
+
+:root {
+  --v9-crimson: #D63F36;
+  --v9-crimson-deep: #B42B24;
+  --v9-jade: #1F8E6E;
+  --v9-jade-deep: #156B52;
+  --v9-amber: #F5BA3B;
+  --v9-amber-deep: #DF961C;
+  --v9-celadon: #2C786C;
+  --v9-celadon-deep: #1E5950;
+  --v9-silk: rgba(255, 252, 244, .92);
+  --v9-silk-line: rgba(170, 130, 80, .32);
+  --v9-ink: #4A3018;
+  --v9-elev: 0 2px 6px rgba(0, 0, 0, .16);
+  --v9-elev-press: 0 1px 2px rgba(0, 0, 0, .16);
+  --v9-ease: cubic-bezier(.25, .8, .3, 1);
+}
+
+/* =====================================================================
+   1. 슬림·세련 버튼 (.v9-btn)
+   ===================================================================== */
+#app .v8-hw.v9-btn,
+#app a.v9-btn,
+#v5-creator-shade .v8-hw.v9-btn,
+#v5-creator-shade a.v9-btn {
+  --v9-hair: rgba(255, 220, 180, .35);
+  --v9-grad: linear-gradient(180deg, #D63F36 0%, #C4352D 52%, #B42B24 100%);
+  --v9-mid: #C4352D;
+  --v9-text: #FFFFFF;
+  --v9-hl: rgba(255, 255, 255, .16);
+  --v9-glow: 0 0 0 0 rgba(0, 0, 0, 0);
+  --v9-ink-shadow: 0 1px 1px rgba(88, 12, 8, .22);
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  border-radius: 14px !important;
+  border: 1px solid var(--v9-hair) !important;
+  background-color: var(--v9-mid) !important;
+  background-image: var(--v9-grad) !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+  color: var(--v9-text) !important;
+  font-family: 'Rani Jua', 'Pretendard', 'Malgun Gothic', sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -.2px !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: var(--v9-ink-shadow) !important;
+  box-shadow:
+    inset 0 1px 0 var(--v9-hl),
+    0 2px 6px rgba(0, 0, 0, .16),
+    var(--v9-glow) !important;
+  transition:
+    transform .12s var(--v9-ease),
+    box-shadow .12s ease,
+    filter .12s ease !important;
+}
+
+/* v8의 플라스틱 돔·광택 스윕·이중 베젤 ::before 제거 (더블오퍼 '눌러 도전!' ::after 는 §4에서 별도) */
+#app .v8-hw.v9-btn::before,
+#v5-creator-shade .v8-hw.v9-btn::before,
+#v5-creator-shade a.v9-btn::before {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+}
+
+/* ---- 색상 역할 ---- */
+
+/* 황실 진홍–코랄 옻칠: 게임 시작! · 다음 판 치기 · 모달 주 버튼 · 고! */
+#app .v8-hw.v9-btn.v9-btn--crimson,
+#app a.v9-btn.v9-btn--crimson,
+#v5-creator-shade .v8-hw.v9-btn.v9-btn--crimson,
+#v5-creator-shade a.v9-btn.v9-btn--crimson {
+  --v9-grad: linear-gradient(180deg, #D63F36 0%, #C4352D 52%, #B42B24 100%);
+  --v9-mid: #C4352D;
+  --v9-hair: rgba(255, 220, 180, .35);
+  --v9-text: #FFFFFF;
+  --v9-hl: rgba(255, 255, 255, .18);
+  --v9-ink-shadow: 0 1px 1px rgba(88, 12, 8, .26);
+}
+
+/* 제왕 청옥: 스톱! — 상단 0~22%만 장식 하이라이트(#1F8E6E), 글자 뒤는 #1C8567 이하(흰 글자 4.5:1 이상) */
+#app .v8-hw.v9-btn.v9-btn--jade {
+  --v9-grad: linear-gradient(180deg, #1F8E6E 0%, #1C8567 22%, #17775B 60%, #156B52 100%);
+  --v9-mid: #17775B;
+  --v9-hair: rgba(210, 255, 235, .30);
+  --v9-text: #FFFFFF;
+  --v9-hl: rgba(255, 255, 255, .16);
+  --v9-ink-shadow: 0 1px 1px rgba(6, 46, 36, .28);
+}
+
+/* 호박금화: 묻고 더블로! */
+#app .v8-hw.v9-btn.v9-btn--amber {
+  --v9-grad: linear-gradient(180deg, #F5BA3B 0%, #EBAA2C 55%, #DF961C 100%);
+  --v9-mid: #EBAA2C;
+  --v9-hair: rgba(255, 242, 205, .55);
+  --v9-text: #3B1A02;
+  --v9-hl: rgba(255, 255, 255, .30);
+  --v9-ink-shadow: 0 1px 0 rgba(255, 246, 214, .45);
+}
+
+/* 깊은 청자 옥빛: 족보·배수 */
+#app .v8-hw.v9-btn.v9-btn--celadon {
+  --v9-grad: linear-gradient(180deg, #2C786C 0%, #256B61 52%, #1E5950 100%);
+  --v9-mid: #256B61;
+  --v9-hair: rgba(220, 255, 245, .32);
+  --v9-text: #FFFFFF;
+  --v9-hl: rgba(255, 255, 255, .16);
+  --v9-ink-shadow: 0 1px 1px rgba(8, 44, 40, .26);
+}
+
+/* 마른 황동-상아 토글 (꺼짐): 자동치기 · 무르기 · 수 추천 */
+#app .v8-hw.v9-btn.v9-btn--brass {
+  --v9-grad: linear-gradient(180deg, #FBF3E2 0%, #F4E6CB 55%, #E9D6B0 100%);
+  --v9-mid: #F4E6CB;
+  --v9-hair: rgba(160, 120, 60, .36);
+  --v9-text: #5E4018;
+  --v9-hl: rgba(255, 255, 255, .72);
+  --v9-ink-shadow: 0 1px 0 rgba(255, 252, 240, .65);
+}
+/* 토글 켜짐: 매트 호박 점등 */
+#app .v8-hw.v9-btn.v9-btn--brass.is-on,
+#app .v8-hw.v9-btn.v9-btn--brass[aria-pressed="true"],
+#app .v8-hw.v9-btn.v9-btn--brass[aria-checked="true"] {
+  --v9-grad: linear-gradient(180deg, #F5BA3B 0%, #EBAA2C 55%, #DF961C 100%);
+  --v9-mid: #EBAA2C;
+  --v9-hair: rgba(255, 242, 205, .55);
+  --v9-text: #3B1A02;
+  --v9-hl: rgba(255, 255, 255, .30);
+  --v9-glow: 0 0 0 1px rgba(245, 186, 59, .32);
+  --v9-ink-shadow: 0 1px 0 rgba(255, 246, 214, .45);
+}
+
+/* 실크 아이보리 보조 버튼: 게임 방법 · 화투패 도감 · 소리 설정 · 닫기 · 내 패 확인 · 출석/임무 알약 */
+#app .v8-hw.v9-btn.v9-btn--ivory,
+#v5-creator-shade .v8-hw.v9-btn.v9-btn--ivory {
+  --v9-grad: linear-gradient(180deg, rgba(255, 253, 248, .98) 0%, rgba(255, 252, 244, .92) 100%);
+  --v9-mid: rgba(255, 252, 244, .92);
+  --v9-hair: rgba(170, 130, 80, .32);
+  --v9-text: #4A3018;
+  --v9-hl: rgba(255, 255, 255, .75);
+  --v9-ink-shadow: 0 1px 0 rgba(255, 255, 255, .65);
+}
+
+/* ---- 컴팩트 변형 (44~48px 토큰) ---- */
+#app .v8-hw.v9-btn.v9-btn--sm,
+#v5-creator-shade .v8-hw.v9-btn.v9-btn--sm {
+  border-radius: 11px !important;
+  box-shadow:
+    inset 0 1px 0 var(--v9-hl),
+    0 1px 4px rgba(0, 0, 0, .14),
+    var(--v9-glow) !important;
+}
+
+/* ---- 내부 텍스트 정리 (v8 강제 규칙 덮기) ---- */
+#app .decision-option.v9-btn strong {
+  color: inherit !important;
+  text-shadow: inherit !important;
+  -webkit-text-stroke: 0 !important;
+  font-size: clamp(20px, 5.2vw, 24px) !important;
+  line-height: 1 !important;
+}
+#app .decision-option.v9-btn small {
+  color: inherit !important;
+  opacity: .9;
+  font-weight: 700 !important;
+  text-shadow: inherit !important;
+}
+#app .double-offer__button.v8-hw.v9-btn span {
+  color: #3B1A02 !important;
+  text-shadow: none !important;
+}
+#app .double-offer__button.v8-hw.v9-btn strong {
+  color: #3B1A02 !important;
+  background: none !important;
+  padding: 0 2px !important;
+  text-shadow: none !important;
+}
+
+/* 자동치기 상태 알약: 꺼짐 = 실크 알약 / 켜짐 = 에스프레소 알약 */
+#app .hand-workspace .action-chip--auto.v8-hw.v9-btn .auto-control__title {
+  color: inherit !important;
+  text-shadow: inherit !important;
+}
+#app .hand-workspace .action-chip--auto.v8-hw.v9-btn .auto-control__state {
+  background: rgba(255, 255, 255, .72) !important;
+  color: #5E4018 !important;
+  box-shadow: inset 0 0 0 1px rgba(160, 120, 60, .28) !important;
+  text-shadow: none !important;
+}
+#app .hand-workspace .action-chip--auto.v8-hw.v9-btn.is-on .auto-control__state,
+#app .hand-workspace .action-chip--auto.v8-hw.v9-btn[aria-pressed="true"] .auto-control__state {
+  background: rgba(59, 26, 2, .88) !important;
+  color: #FFE9A8 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+#app .hand-workspace .action-chip--auto.v8-hw.v9-btn .auto-control__icon {
+  border-color: rgba(160, 120, 60, .36) !important;
+}
+#app .hand-workspace .action-chip--auto.v8-hw.v9-btn.is-on .auto-control__icon {
+  border-color: rgba(255, 242, 205, .6) !important;
+}
+
+#app .v5-undo-chip.v8-hw.v9-btn .v5-undo-label,
+#app .v5-undo-chip.v8-hw.v9-btn .v5-undo-sub { color: inherit !important; text-shadow: inherit !important; }
+#app .v5-undo-chip.v8-hw.v9-btn .v5-undo-sub { opacity: .78; }
+#app .v5-toggle-btn.v8-hw.v9-btn { color: inherit !important; }
+
+/* ---- 누름: 1.5px 내려앉음 + 0 1px 2px (립 없음) ---- */
+#app .v8-hw.v9-btn:active,
+#app a.v9-btn:active,
+#v5-creator-shade .v8-hw.v9-btn:active,
+#v5-creator-shade a.v9-btn:active {
+  transform: translateY(1.5px) scale(.995) !important;
+  filter: brightness(.97) !important;
+  box-shadow:
+    inset 0 1px 0 var(--v9-hl),
+    0 1px 2px rgba(0, 0, 0, .16),
+    var(--v9-glow) !important;
+}
+#app .v8-hw.v9-btn:focus-visible,
+#app a.v9-btn:focus-visible,
+#app .game-top .nav-round.v9-icon:focus-visible,
+#app .v5-info-btn.v9-icon:focus-visible,
+#app .gallery-close.v9-icon:focus-visible {
+  outline: 2px solid rgba(214, 63, 54, .62) !important;
+  outline-offset: 2px !important;
+}
+
+/* ---- 묻고 더블로 '눌러 도전!' 태그: 매트 에스프레소 알약 ---- */
+#app .double-offer__button.v8-hw.v9-btn::after {
+  content: '\B20C\B7EC \B3C4\C804!' !important;
+  position: absolute !important;
+  right: 9px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  padding: 4px 9px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 240, 200, .38) !important;
+  background: rgba(59, 26, 2, .88) !important;
+  color: #FFEFC8 !important;
+  font-family: 'Rani Jua', 'Pretendard', sans-serif !important;
+  font-size: 10.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.1 !important;
+  letter-spacing: -.1px !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+}
+
+/* ---- 특수 행동 칩(폭탄·흔들기): 가벼운 실크 아이보리 ---- */
+.scene--game .special-controls .action-chip {
+  border: 1px solid rgba(170, 130, 80, .34) !important;
+  border-radius: 10px !important;
+  background: linear-gradient(180deg, rgba(255, 253, 248, .98) 0%, rgba(255, 252, 244, .92) 100%) !important;
+  color: #4A3018 !important;
+  text-shadow: none !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .16) !important;
+}
+.scene--game .special-controls .action-chip::before { content: none !important; display: none !important; }
+.scene--game .special-controls .action-chip:active {
+  transform: translateY(1.5px) scale(.99) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .16) !important;
+}
+
+/* =====================================================================
+   2. 원형 아이콘 버튼 · 홈 배지 · 크레딧 (.v9-icon)
+   ===================================================================== */
+#app .game-top .nav-round.v9-icon,
+#app .v5-info-btn.v9-icon,
+#app .gallery-close.v9-icon,
+#v5-creator-shade .gallery-close.v9-icon {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(170, 130, 80, .32) !important;
+  background-color: rgba(255, 252, 244, .92) !important;
+  background-image: linear-gradient(180deg, rgba(255, 253, 248, .98) 0%, rgba(255, 252, 244, .92) 100%) !important;
+  color: #1E5950 !important;
+  text-shadow: none !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .75),
+    0 2px 6px rgba(0, 0, 0, .16) !important;
+  transition: transform .12s var(--v9-ease), box-shadow .12s ease, filter .12s ease !important;
+}
+#app .game-top .nav-round.v9-icon::before,
+#app .v5-info-btn.v9-icon::before,
+#app .gallery-close.v9-icon::before,
+#v5-creator-shade .gallery-close.v9-icon::before {
+  content: none !important;
+  display: none !important;
+}
+/* 원형 아이콘: 역할별 옅은 파스텔 틴트 + 단일 헤어라인 (나가기 주칠 · 도감 청자 · 도움말 황금) */
+#app .game-top .nav-round.v9-icon[data-action="home"] {
+  border-color: rgba(214, 110, 90, .42) !important;
+  background-color: #FCE8E2 !important;
+  background-image: linear-gradient(180deg, #FFF4EF 0%, #FBE3DC 100%) !important;
+}
+#app .game-top .nav-round.v9-icon[data-action="cardbook"] {
+  border-color: rgba(60, 150, 125, .38) !important;
+  background-color: #E3F3EC !important;
+  background-image: linear-gradient(180deg, #EFF9F4 0%, #DDF1E8 100%) !important;
+}
+#app .game-top .nav-round.v9-icon[data-action="help"] {
+  border-color: rgba(196, 148, 60, .42) !important;
+  background-color: #FDF0D3 !important;
+  background-image: linear-gradient(180deg, #FFF8E6 0%, #FBECC9 100%) !important;
+}
+#app .game-top .nav-round.v9-icon:active,
+#app .v5-info-btn.v9-icon:active,
+#app .gallery-close.v9-icon:active,
+#v5-creator-shade .gallery-close.v9-icon:active {
+  transform: translateY(1.5px) scale(.97) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .16) !important;
+}
+
+/* 로비 상단 꽃놀이마당 배지 */
+#app .scene--home .home-badge {
+  background: linear-gradient(180deg, rgba(255, 253, 248, .98) 0%, rgba(255, 252, 244, .92) 100%) !important;
+  border: 1px solid rgba(170, 130, 80, .32) !important;
+  color: #4A3018 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .75),
+    0 2px 6px rgba(0, 0, 0, .16) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#app .scene--home .home-badge .ui-icon {
+  box-shadow: none !important;
+  background-color: transparent !important;
+}
+
+/* 로비 하단 크레딧 알약 */
+#v5-lobby-credit.v5-credit {
+  border: 1px solid rgba(170, 130, 80, .32);
+  background: linear-gradient(180deg, rgba(255, 253, 248, .98) 0%, rgba(255, 252, 244, .92) 100%);
+  color: #4A3018;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .75),
+    0 2px 6px rgba(0, 0, 0, .16);
+  transition: transform .12s var(--v9-ease), box-shadow .12s ease, filter .12s ease;
+}
+#v5-lobby-credit.v5-credit:active {
+  transform: translateY(1.5px) scale(.99);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .16);
+}
+
+/* 소리 설정 모달 토글·셀렉트도 같은 슬림 패밀리로 */
+#app .audio-settings .audio-toggle,
+#app .audio-settings .audio-mute-all {
+  border-radius: 999px !important;
+  border: 1px solid rgba(170, 130, 80, .32) !important;
+  background: linear-gradient(180deg, rgba(255, 253, 248, .98) 0%, rgba(255, 252, 244, .92) 100%) !important;
+  color: #4A3018 !important;
+  text-shadow: none !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .75),
+    0 2px 6px rgba(0, 0, 0, .16) !important;
+  transition: transform .12s var(--v9-ease), box-shadow .12s ease, filter .12s ease !important;
+}
+#app .audio-settings .audio-toggle.is-on,
+#app .audio-settings .audio-toggle[aria-pressed="true"] {
+  border-color: rgba(210, 255, 235, .30) !important;
+  background-color: #17775B !important;
+  background-image: linear-gradient(180deg, #1F8E6E 0%, #1C8567 22%, #17775B 60%, #156B52 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .16),
+    0 2px 6px rgba(0, 0, 0, .16) !important;
+}
+#app .audio-settings .audio-mute-all.is-on,
+#app .audio-settings .audio-mute-all[aria-pressed="true"] {
+  border-color: rgba(255, 220, 180, .35) !important;
+  background-color: #C4352D !important;
+  background-image: linear-gradient(180deg, #D63F36 0%, #C4352D 52%, #B42B24 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .18),
+    0 2px 6px rgba(0, 0, 0, .16) !important;
+}
+#app .audio-settings .audio-toggle:active,
+#app .audio-settings .audio-mute-all:active {
+  transform: translateY(1.5px) scale(.995) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .16) !important;
+}
+#app .audio-settings select {
+  border: 1px solid rgba(170, 130, 80, .36) !important;
+  border-radius: 11px !important;
+  background: linear-gradient(180deg, rgba(255, 253, 248, .98) 0%, rgba(255, 252, 244, .92) 100%) !important;
+  color: #4A3018 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .10) !important;
+}
+
+/* 결과 모달 위 박 임팩트 칩: 슬림 진홍 + 1.5px 금박 헤어라인 */
+.v7-bak-chip.v9-chip {
+  border: 1.5px solid #FFD978;
+  border-radius: 10px 12px 10px 12px;
+  background: linear-gradient(180deg, #8E1D14 0%, #64130D 55%, #3E0A07 100%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .28);
+  color: #FFF0C0;
+  text-shadow: none;
+}
+.v7-bak-chip.v9-chip::before,
+.v7-bak-chip.v9-chip::after { content: none !important; display: none !important; }
+
+/* =====================================================================
+   3. 광박 · 피박 · 멍따 인장 (슬림 현대 인장) + 결과 카드 인장
+   ===================================================================== */
+#app .v8-stamp__face.v9-stamp-face {
+  gap: 5px;
+  padding: 4px 9px 4px 4px;
+  border-radius: 9px;
+  border: 1.5px solid #FFD978;
+  background: linear-gradient(160deg, #7A1713 0%, #57100C 52%, #380907 100%);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .28);
+  color: #FFF0C0;
+  text-shadow: none;
+  transform: rotate(var(--v8-tilt, -2deg));
+  transform-origin: 50% 55%;
+  animation: v8-stamp-slam .62s cubic-bezier(.2, 1.5, .38, 1) both;
+}
+#app .v8-stamp__face.v9-stamp-face .v8-stamp__medal {
+  width: 19px;
+  height: 19px;
+  background: radial-gradient(circle at 35% 30%, #FFE9A8, #E8B54A 62%, #B47A1E);
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 220, .55), 0 1px 2px rgba(0, 0, 0, .35);
+}
+#app .v8-stamp__face.v9-stamp-face .v8-stamp__medal .v6-ic {
+  width: 14px !important;
+  height: 14px !important;
+  font-size: 14px;
+}
+#app .v8-stamp__face.v9-stamp-face .v8-stamp__label {
+  color: #FFF3D6;
+  -webkit-text-stroke: 0;
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(30, 4, 2, .45); /* v18: 11.5px 라벨 blur 제거 */
+}
+#app .v8-stamp__face.v9-stamp-face .v8-stamp__mult {
+  color: #FFD24A;
+  text-shadow: none;
+}
+
+/* 피박: 주홍–진홍 lacquer + 크리스프 코랄 헤어라인 */
+#app .v5-risk-badge--pi .v8-stamp__face.v9-stamp-face {
+  border-color: #FF8F72;
+  background: linear-gradient(160deg, #8A2310 0%, #5E150B 52%, #3B0C06 100%);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .28);
+  color: #FFEFD8;
+}
+#app .v5-risk-badge--pi .v8-stamp__face.v9-stamp-face .v8-stamp__mult { color: #FFC08A; }
+
+/* 멍따: 황동–금박 lacquer + 크리스프 골드 헤어라인 */
+#app .v5-risk-badge--meong .v8-stamp__face.v9-stamp-face {
+  border-color: #FFE08A;
+  background: linear-gradient(160deg, #6B4A10 0%, #4A320A 52%, #2C1D05 100%);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .28);
+  color: #FFF3CE;
+}
+#app .v5-risk-badge--meong .v8-stamp__face.v9-stamp-face .v8-stamp__mult { color: #FFD86E; }
+
+/* v7 펄스 링도 얇고 깔끔하게 */
+#app .v5-risk-badge.v7-risk-pulse.v9-stamp::before {
+  border-radius: 12px !important;
+  border-width: 1.5px !important;
+  inset: -3px !important;
+}
+
+@media (max-width: 650px) and (max-height: 700px) {
+  #app .v8-stamp__face.v9-stamp-face { padding: 3px 7px 3px 3px; gap: 4px; }
+  #app .v8-stamp__face.v9-stamp-face .v8-stamp__medal { width: 17px; height: 17px; }
+  #app .v8-stamp__face.v9-stamp-face .v8-stamp__medal .v6-ic { width: 13px !important; height: 13px !important; font-size: 13px; }
+}
+
+/* 결과 카드 패자 점수 인장: 1.5px 진홍 단일 헤어라인 + 여유 있는 잉크 패딩 */
+#app .v8-card-stamp.v9-card-stamp {
+  padding: 3px 9px 3px 4px;
+  gap: 3px;
+  border-radius: 6px;
+  border: 1.5px solid #B3161A;
+  background: linear-gradient(180deg, rgba(255, 250, 242, .74) 0%, rgba(255, 246, 234, .52) 100%);
+  box-shadow: 0 1px 2px rgba(96, 12, 12, .12);
+  color: #A91519;
+  mix-blend-mode: multiply;
+  transform-origin: 50% 0%;
+  animation: v8-card-stamp-in .56s cubic-bezier(.2, 1.5, .38, 1) both;
+}
+#app .v8-card-stamp.v9-card-stamp b { font-size: 13px; -webkit-text-stroke: 0; }
+#app .v8-card-stamp.v9-card-stamp em { color: #B01C18; -webkit-text-stroke: 0; }
+#app .v8-card-stamp.v9-card-stamp .v6-ic {
+  width: 13px !important;
+  height: 13px !important;
+  filter: saturate(1.02) drop-shadow(0 1px 0 rgba(96, 12, 12, .22));
+}
+
+/* =====================================================================
+   4. 모션 최소화
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  #app .v8-hw.v9-btn,
+  #app a.v9-btn,
+  #v5-creator-shade .v8-hw.v9-btn { transition: none !important; }
+  #app .v8-stamp__face.v9-stamp-face { animation: none !important; }
+  #app .v8-card-stamp.v9-card-stamp { animation: none !important; }
+  #app .v5-risk-badge.v7-risk-pulse.v9-stamp::before { animation: none !important; }
+  #app .game-top .nav-round.v9-icon,
+  #app .v5-info-btn.v9-icon,
+  #app .gallery-close.v9-icon,
+  #v5-creator-shade .gallery-close.v9-icon { transition: none !important; }
+}

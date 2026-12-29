@@ -1,0 +1,361 @@
+/* =====================================================================
+   토몽이맞고 v11 — 특수 행동 칩(폭탄·흔들기·더미 뒤집기·국진) 슬림 토큰 재설계
+   · 44px 상태 행 안에 32px(모바일)/34px(데스크톱) 슬림 토큰을 세로 중앙 배치
+     = 시각 칩과 아래 획득 패 트레이 사이 6px 여백, 뷰포트 우측 9px 여백
+   · ::after 보이지 않는 히트 슬롭으로 터치 높이 44px 확보(칩 사이 겹침 0)
+   · v9 슬림 1px 헤어라인 톤: 호박 폭탄 / 진홍 흔들기 / 실크 아이보리 더미 뒤집기·국진
+   · 전용 3D 아이콘: 폭탄·국진 신규 webp(assets/v11) · 흔들기 기존 rani-shake-bell-v1.webp
+     · 더미 뒤집기 기존 v6 marks-sheet(.v6-ic--flip)
+   · 3칩(솔 폭탄·모란 폭탄·모란 흔들기)까지 360px에서 줄바꿈/스크롤 없이 한 줄,
+     4칩 이상은 가로 스크롤 + 양끝 페이드(v11.js가 v11-scroll 클래스 관리)
+   0 SVG · 0 유니코드 임시 아이콘 · prefers-reduced-motion 존중. v10.css 뒤에 로드.
+   ===================================================================== */
+
+:root {
+  --v11-amber-top: #F5BA3B;
+  --v11-amber-mid: #EBAA2C;
+  --v11-amber-deep: #DF961C;
+  --v11-crimson-top: #D63F36;
+  --v11-crimson-mid: #C4352D;
+  --v11-crimson-deep: #B42B24;
+  --v11-silk-line: rgba(170, 130, 80, .32);
+  --v11-ink: #4A3018;
+  --v11-ease: cubic-bezier(.25, .8, .3, 1);
+}
+
+/* 그리드 트랙이 칩 min-content에 밀려 넓어지지 않도록 단일 열을 1fr로 고정 */
+#app .scene--game { grid-template-columns: minmax(0, 1fr); }
+#app .scene--game .player-area { grid-template-columns: minmax(0, 1fr); }
+
+/* =====================================================================
+   1. 특수 행동 칩 줄 — 44px 상태 행 안의 슬림 토큰 줄
+      max-width는 뷰포트 기준(100vw - 146px)으로 고정해, 칩이 4개로 늘어도
+      그리드 트랙이 넓어지지 않게 한다(부모 비율 계산 순환 차단).
+   ===================================================================== */
+#app .scene--game .player-status .special-controls {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 4px !important;
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  max-width: min(calc(100vw - 136px), 420px) !important;
+  margin: 0 4px 0 auto !important;
+  padding: 0 !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+#app .scene--game .player-status .special-controls::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* 4칩 이상으로 넘칠 때만 켜지는 가로 스크롤 페이드 (v11.js) */
+#app .scene--game .player-status .special-controls.v11-scroll {
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 18px), transparent 100%);
+}
+#app .scene--game .player-status .special-controls.v11-scroll.v11-scroll-start {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 18px), transparent 100%);
+}
+#app .scene--game .player-status .special-controls.v11-scroll.v11-scroll-end {
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 100%);
+}
+#app .scene--game .player-status .special-controls.v11-scroll.v11-scroll-end.v11-scroll-start {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 100%);
+}
+
+/* =====================================================================
+   2. 슬림 토큰 공통 — 32px · 1px 헤어라인 · 11px 라운드 · 소프트 엘리베이션
+   ===================================================================== */
+#app .scene--game .special-controls .action-chip {
+  position: relative !important;
+  isolation: isolate !important;
+  flex: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  padding: 0 9px 0 6px !important;
+  border: 1px solid var(--v11-silk-line) !important;
+  border-radius: 11px !important;
+  background-color: rgba(255, 252, 244, .92) !important;
+  background-image: linear-gradient(180deg, rgba(255, 253, 248, .98) 0%, rgba(255, 252, 244, .92) 100%) !important;
+  color: var(--v11-ink) !important;
+  font-family: 'Rani Jua', 'Pretendard', 'Malgun Gothic', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  letter-spacing: -.1px !important;
+  text-shadow: none !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), 0 1px 3px rgba(0, 0, 0, .14) !important;
+  transition: transform .12s var(--v11-ease), filter .12s ease, box-shadow .12s ease !important;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* v5/v9의 돔·셰인 ::before는 끈다 */
+#app .scene--game .special-controls .action-chip::before {
+  content: none !important;
+  display: none !important;
+}
+/* 보이지 않는 히트 슬롭: 32px 칩 위아래 ±6px = 터치 높이 44px. 좌우는 확장하지 않아 칩끼리 겹침 0 */
+#app .scene--game .special-controls .action-chip::after {
+  content: '' !important;
+  position: absolute !important;
+  inset: -6px 0 !important;
+  border-radius: 14px;
+  background: transparent;
+  pointer-events: auto;
+}
+#app .scene--game .special-controls .action-chip:active {
+  transform: translateY(1.5px) scale(.995) !important;
+  filter: brightness(.97) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), 0 1px 2px rgba(0, 0, 0, .16) !important;
+}
+#app .scene--game .special-controls .action-chip:focus-visible {
+  outline: 2px solid rgba(214, 63, 54, .62) !important;
+  outline-offset: 2px !important;
+}
+/* 기본(.action-chip:hover)의 위로 튀는 translateY(-2px)를 막고 은은한 밝기만 */
+#app .scene--game .special-controls .action-chip:hover {
+  transform: none !important;
+  filter: brightness(1.03) !important;
+}
+@media (hover: none) {
+  #app .scene--game .special-controls .action-chip:hover { filter: none !important; }
+}
+
+/* 폭탄: 호박 (v9 amber 역할 토큰) */
+#app .scene--game .special-controls .action-chip[data-action="bomb"],
+#app .scene--game .special-controls .action-chip.action-chip--warm {
+  background-color: var(--v11-amber-mid) !important;
+  background-image: linear-gradient(180deg, #F5BA3B 0%, #EBAA2C 55%, #DF961C 100%) !important;
+  border-color: rgba(255, 242, 205, .55) !important;
+  color: #3B1A02 !important;
+  text-shadow: 0 1px 0 rgba(255, 246, 214, .45) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .30), 0 1px 3px rgba(0, 0, 0, .16) !important;
+}
+#app .scene--game .special-controls .action-chip[data-action="bomb"]:active,
+#app .scene--game .special-controls .action-chip.action-chip--warm:active {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .30), 0 1px 2px rgba(0, 0, 0, .16) !important;
+}
+/* 흔들기: 진홍 (v9 crimson 역할 토큰) */
+#app .scene--game .special-controls .action-chip[data-action="shake"] {
+  background-color: var(--v11-crimson-mid) !important;
+  background-image: linear-gradient(180deg, #D63F36 0%, #C4352D 52%, #B42B24 100%) !important;
+  border-color: rgba(255, 220, 180, .35) !important;
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 1px rgba(88, 12, 8, .26) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 1px 3px rgba(0, 0, 0, .18) !important;
+}
+#app .scene--game .special-controls .action-chip[data-action="shake"]:active {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 1px 2px rgba(0, 0, 0, .16) !important;
+}
+/* 더미 뒤집기 · 국진: 실크 아이보리 (기본값) — 위 폭탄/흔들기 규칙만 역할색 */
+
+/* =====================================================================
+   3. 전용 3D 아이콘 (16px) — 스프라이트/이미지, 아이콘 글자 0
+   ===================================================================== */
+#app .scene--game .special-controls .action-chip .v11-chip-ic {
+  flex: none !important;
+  display: block !important;
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-size: contain !important;
+  filter: drop-shadow(0 1px 1px rgba(40, 20, 0, .26));
+  pointer-events: none;
+}
+#app .scene--game .special-controls .action-chip .v11-chip-ic--bomb {
+  background-image: url('assets/v11/bomb-token.webp') !important;
+}
+/* 흔들기: 기존 금빛 방울(256px 여백 포함)을 상자에 꽉 차게 키워 보여 준다 */
+#app .scene--game .special-controls .action-chip .v11-chip-ic--shake {
+  width: 17px !important;
+  height: 17px !important;
+  background-image: url('assets/rani-shake-bell-v1.webp') !important;
+  background-size: 124% !important;
+}
+#app .scene--game .special-controls .action-chip .v11-chip-ic--gookjin {
+  background-image: url('assets/v11/gookjin-token.webp') !important;
+}
+/* 더미 뒤집기: app.js가 넣은 v6 회전 화살표(.v6-ic--flip)를 슬림 크기로 */
+#app .scene--game .special-controls .action-chip .v6-ic--flip {
+  flex: none !important;
+  width: 15px !important;
+  height: 15px !important;
+  margin: 0 !important;
+  background-image: url('assets/v6/marks-sheet.webp') !important;
+  background-size: 300% 200% !important;
+  background-position: 0% 100% !important;
+  background-repeat: no-repeat !important;
+  filter: drop-shadow(0 1px 1px rgba(40, 20, 0, .22));
+  pointer-events: none;
+}
+
+/* =====================================================================
+   4. 데스크톱(≥651px): 34px 토큰 · 12px 글자 · 18px 아이콘
+   ===================================================================== */
+@media (min-width: 651px) {
+  #app .scene--game .special-controls .action-chip {
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    padding: 0 12px 0 8px !important;
+    gap: 4px !important;
+    font-size: 12px !important;
+  }
+  #app .scene--game .special-controls .action-chip::after {
+    inset: -5px 0 !important;
+  }
+  #app .scene--game .special-controls .action-chip .v11-chip-ic {
+    width: 18px !important;
+    height: 18px !important;
+  }
+  #app .scene--game .special-controls .action-chip .v11-chip-ic--shake {
+    width: 19px !important;
+    height: 19px !important;
+  }
+  #app .scene--game .special-controls .action-chip .v6-ic--flip {
+    width: 17px !important;
+    height: 17px !important;
+  }
+}
+
+/* 4칩 이상(넘침)일 때만 한 단계 더 슬림하게 — 다음 칩의 3D 아이콘이 페이드 앞에 살짝 보여 스크롤을 알린다 */
+@media (max-width: 650px) {
+  #app .scene--game .player-status .special-controls.v11-scroll { gap: 3px !important; }
+  #app .scene--game .special-controls.v11-scroll .action-chip {
+    padding: 0 8px 0 5px !important;
+    gap: 2px !important;
+    font-size: 10.5px !important;
+  }
+  #app .scene--game .special-controls.v11-scroll .action-chip .v11-chip-ic { width: 14px !important; height: 14px !important; }
+  #app .scene--game .special-controls.v11-scroll .action-chip .v11-chip-ic--shake { width: 15px !important; height: 15px !important; }
+  #app .scene--game .special-controls.v11-scroll .action-chip .v6-ic--flip { width: 13px !important; height: 13px !important; }
+}
+@media (max-width: 380px) {
+  #app .scene--game .player-status .special-controls.v11-scroll { gap: 2px !important; }
+  #app .scene--game .special-controls.v11-scroll .action-chip {
+    padding: 0 6px 0 4px !important;
+    gap: 1px !important;
+    font-size: 10px !important;
+  }
+  #app .scene--game .special-controls.v11-scroll .action-chip .v11-chip-ic { width: 13px !important; height: 13px !important; }
+  #app .scene--game .special-controls.v11-scroll .action-chip .v11-chip-ic--shake { width: 14px !important; height: 14px !important; }
+  #app .scene--game .special-controls.v11-scroll .action-chip .v6-ic--flip { width: 12px !important; height: 12px !important; }
+}
+
+/* =====================================================================
+   5. 아주 좁은 폰(≤380px, 360×673·360×780 포함): 3칩이 스크롤 없이 한 줄에
+   ===================================================================== */
+@media (max-width: 380px) {
+  #app .scene--game .player-status .special-controls {
+    gap: 3px !important;
+  }
+  #app .scene--game .special-controls .action-chip {
+    padding: 0 8px 0 5px !important;
+    gap: 2px !important;
+    font-size: 10.5px !important;
+  }
+  #app .scene--game .special-controls .action-chip .v11-chip-ic {
+    width: 14px !important;
+    height: 14px !important;
+  }
+  #app .scene--game .special-controls .action-chip .v11-chip-ic--shake {
+    width: 15px !important;
+    height: 15px !important;
+  }
+  #app .scene--game .special-controls .action-chip .v6-ic--flip {
+    width: 13px !important;
+    height: 13px !important;
+  }
+}
+
+/* =====================================================================
+   6. 버튼 감사에서 드러난 전 레이어 충돌·여백 교정
+      6-1. 데스크톱(≥651px) 무르기 칩: v9 `.v9-btn { position: relative !important }`가
+           v5의 `.v5-undo-chip--desktop { position: absolute; left:8px; bottom:2px }`를 덮어버려
+           손패 그리드 2번째 행으로 밀려 1280×720에서 화면 아래로 22.6px 잘리던 문제.
+           1280×720: 666..710 (트레이·족보 바와 겹침 0, 뷰포트 아래 여백 10px)
+      6-2. 모바일(≤650px) player-controls: 44px 상태행 계산 여유가 2px 부족해
+           무르기(오른쪽 열 맨 아래)가 뷰포트 버튼에서 2.3px까지 붙던 문제 = 패딩 4px·간격 1px로 5px 확보
+   ===================================================================== */
+@media (min-width: 651px) {
+  #app .scene--game .hand-workspace .v5-undo-chip.v5-undo-chip--desktop {
+    position: absolute !important;
+    left: 8px !important;
+    bottom: 2px !important;
+  }
+}
+@media (max-width: 650px) {
+  #app .scene--game .player-controls {
+    padding-bottom: 4px !important;
+    gap: 1px !important;
+  }
+}
+/*
+      6-3. 고/스톱 모달의 '내 패와 상대 패 확인하기' 판 확인 바(.decision-review):
+           앱 기본 버튼(min-height 38px · 테두리 0 · 원형 배경)이 상단 44px 도감 버튼과
+           겹치고 터치 높이가 모자랐다. 문구는 모바일에서 숨기고(영역 aria-label 유지)
+           돌아가는 버튼을 v9 진홍 슬림 44px 토큰으로 바꿔 상단 버튼 사이에 깔끔히 가운데 정렬.
+           모바일 폭 390: 131..259 (도감 287.2 시작), 360: 116..244 (도감 260.4 시작) = 겹침 0
+   ===================================================================== */
+#app .scene--game .decision-review {
+  padding: 4px 8px 4px 10px !important;
+}
+#app .scene--game .decision-review button[data-action="decision-return"] {
+  min-height: 44px !important;
+  height: 44px !important;
+  padding: 0 14px !important;
+  border: 1px solid rgba(255, 220, 180, .35) !important;
+  border-radius: 11px !important;
+  background-color: #C4352D !important;
+  background-image: linear-gradient(180deg, #D63F36 0%, #C4352D 52%, #B42B24 100%) !important;
+  color: #FFFFFF !important;
+  font-family: 'Rani Jua', 'Pretendard', 'Malgun Gothic', sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  letter-spacing: -.1px !important;
+  text-shadow: 0 1px 1px rgba(88, 12, 8, .26) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 1px 3px rgba(0, 0, 0, .18) !important;
+  white-space: nowrap !important;
+  cursor: pointer;
+}
+#app .scene--game .decision-review button[data-action="decision-return"]:active {
+  transform: translateY(1.5px) scale(.995) !important;
+  filter: brightness(.97) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 1px 2px rgba(0, 0, 0, .16) !important;
+}
+@media (max-width: 650px) {
+  #app .scene--game .decision-review {
+    gap: 0 !important;
+    padding: 4px 6px !important;
+    max-width: calc(100vw - 112px) !important;
+  }
+  #app .scene--game .decision-review > span { display: none !important; }
+}
+
+/* =====================================================================
+   7. 모션 최소화 — 눌림 전환만 끈다(상태 표시·레이아웃 불변)
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  #app .scene--game .special-controls .action-chip { transition: none !important; }
+  #app .scene--game .special-controls .action-chip:active { transform: none !important; }
+}

@@ -1,0 +1,186 @@
+/* =====================================================================
+   토몽이맞고 v14 — 손패 흔들기 힌트 잘림 0 · 찰진 패치기 물리(포물선 아크·회전 착지·벚꽃/금가루 스파크·바운스)
+   · 상대 HUD 캐릭터 말풍선 리액션 (v13 한지 아이보리 톤)
+
+   1) 손패 화투 글자 잘림(cardClip 20건) 원인: .scene--game .hwatu__shake-hint 가
+      right:-4%; top:-8% 로 카드 overflow:hidden 밖으로 2.3px 삐져나와 scrollWidth 가 커졌다.
+      -> 방울을 카드 안쪽(top:2% · right:2% · width:42%)으로 넣어 잘림 없이 전부 보이게 한다.
+      (추천 배지 플로팅 .v6-rec-badge · 미션 마크 · 카드 아트는 그대로)
+   2) v14.js 동적 레이어(#v14-fx, position:fixed; inset:0; pointer-events:none):
+      · .v14-burst(벚꽃잎 .v14-petal + 금가루 .v14-spark) — JS가 좌표·속도(--v14-dur, 1×/1.5× 연동)를 준다.
+      · .turn-flight.v14-fly .hwatu — 먹은 패 트레이로 날아가는 동안 미세 회전 텀블(포물선 아크 위에 얹는 회전 착지).
+      · .v14-bubble — 상대 HUD 캐릭터 옆 말풍선 (한지 아이보리 #FFFDF8 · 1px #E2D6C2 · 먹색 #2D2118 · 14px).
+   0 SVG · 0 유니코드 임시 아이콘 · 버튼 DNA(v13) 변경 0 · 저장값/로직 변경 0.
+   ===================================================================== */
+
+/* =====================================================================
+   1. 손패/바닥 화투 '흔들기 가능' 방울 힌트 — 카드 안쪽으로 (cardClip 0)
+   ===================================================================== */
+#app .scene--game .hwatu .hwatu__shake-hint {
+  right: 2% !important;
+  top: 2% !important;
+  width: 42% !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1;
+  background-size: contain !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  filter: drop-shadow(0 1px 1px rgba(38, 20, 0, .55)) !important;
+}
+@media (max-width: 650px) {
+  #app .scene--game .hwatu .hwatu__shake-hint {
+    width: 42% !important;
+  }
+}
+
+/* =====================================================================
+   2. v14 동적 FX 레이어 (성공·잔류 DOM 0 — JS가 전부 회수)
+   ===================================================================== */
+#v14-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 58;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout paint;
+}
+#v14-fx .v14-burst {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+#v14-fx .v14-burst > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  will-change: transform, opacity;
+}
+#v14-fx .v14-petal {
+  width: 9px;
+  height: 13px;
+  margin: -6px 0 0 -4px;
+  border-radius: 80% 15% 80% 15%;
+  background: linear-gradient(125deg, #FFEAF0 0%, #FFB7CA 55%, #F28CAE 100%);
+  box-shadow: 0 1px 4px rgba(242, 140, 174, .5);
+  animation: v14-petal-fly var(--v14-dur, 560ms) cubic-bezier(.16, .72, .32, 1) var(--v14-delay, 0ms) both;
+}
+#v14-fx .v14-spark {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFFBE2 0%, #FFD35E 46%, rgba(255, 197, 66, 0) 73%);
+  box-shadow: 0 0 7px rgba(255, 208, 92, .85);
+  animation: v14-spark-fly var(--v14-dur, 460ms) cubic-bezier(.2, .7, .3, 1) var(--v14-delay, 0ms) both;
+}
+@keyframes v14-petal-fly {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(.55); }
+  14% { opacity: 1; }
+  58% { opacity: 1; transform: translate(calc(var(--v14-dx, 22px) * .62), calc(var(--v14-dy, -18px) * .62 - 10px)) rotate(calc(var(--v14-rot, 140deg) * .55)) scale(var(--v14-sc, 1)); }
+  100% { opacity: 0; transform: translate(var(--v14-dx, 22px), var(--v14-dy, -18px)) rotate(var(--v14-rot, 140deg)) scale(calc(var(--v14-sc, 1) * .86)); }
+}
+@keyframes v14-spark-fly {
+  0% { opacity: 0; transform: translate(0, 0) scale(.35); }
+  16% { opacity: 1; transform: translate(calc(var(--v14-dx, 18px) * .5), calc(var(--v14-dy, -16px) * .5)) scale(1.2); }
+  100% { opacity: 0; transform: translate(var(--v14-dx, 18px), var(--v14-dy, -16px)) scale(.3); }
+}
+
+/* 먹은 패 트레이로 날아가는 패 — 포물선 아크 위에 미세 회전 텀블(착지 때 0deg로 정면 착지) */
+#app .turn-flight.v14-fly .hwatu {
+  animation: v14-collect-tumble var(--v14-fdur, 350ms) cubic-bezier(.3, .55, .3, 1) both;
+  transform-origin: center center;
+}
+@keyframes v14-collect-tumble {
+  0% { transform: rotate(-11deg) translateY(2px) scale(.94); }
+  55% { transform: rotate(10deg) translateY(-7px) scale(1.05); }
+  100% { transform: rotate(0deg) translateY(0) scale(1); }
+}
+
+/* =====================================================================
+   3. 상대 HUD 캐릭터 실시간 말풍선 — v13 한지 아이보리 톤
+      #FFFDF8 · 1px #E2D6C2 · 먹색 #2D2118 · 14px · 소프트 드롭
+   ===================================================================== */
+#v14-fx .v14-bubble {
+  position: fixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  max-width: calc(100vw - 12px);
+  padding: 5px 10px;
+  border: 1px solid #E2D6C2;
+  border-radius: 14px;
+  background-color: #FFFDF8;
+  color: #2D2118;
+  font-family: 'Rani Jua', 'Pretendard', 'Malgun Gothic', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.2px;
+  white-space: nowrap;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+  box-shadow: 0 2px 5px rgba(72, 50, 28, .08), 0 5px 12px rgba(72, 50, 28, .12);
+  transform-origin: left center;
+  animation: v14-bubble-pop 1.6s cubic-bezier(.25, .8, .3, 1) both;
+  pointer-events: none;
+}
+#v14-fx .v14-bubble::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  box-sizing: border-box;
+  border-left: 1px solid #E2D6C2;
+  border-bottom: 1px solid #E2D6C2;
+  background-color: #FFFDF8;
+  transform: rotate(45deg);
+}
+#v14-fx .v14-bubble[data-v14-tail="right"]::before {
+  left: auto;
+  right: -5px;
+  border-left: 0;
+  border-bottom: 0;
+  border-right: 1px solid #E2D6C2;
+  border-top: 1px solid #E2D6C2;
+}
+@keyframes v14-bubble-pop {
+  0% { opacity: 0; transform: translateY(7px) scale(.68); }
+  9% { opacity: 1; transform: translateY(-4px) scale(1.07); }
+  16% { transform: translateY(1px) scale(.97); }
+  22% { transform: translateY(0) scale(1.01); }
+  28% { transform: translateY(0) scale(1); }
+  84% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-5px) scale(.95); }
+}
+#v14-fx .v14-bubble.v14-bubble--out {
+  animation: none;
+  opacity: 0;
+}
+
+/* =====================================================================
+   4. 실경로 감사에서 드러난 미션 '받기' 터치 표적 보강 — 34px 를 44px 로 (v13 DNA 그대로)
+   ===================================================================== */
+#app .mission-row .claim-btn {
+  min-height: 44px !important;
+  min-width: 44px !important;
+  padding: 8px 12px !important;
+  box-sizing: border-box !important;
+}
+
+/* =====================================================================
+   5. 모션 최소화 — 장식 파티클/텀블/팝은 끄고 말풍선은 읽을 수 있게 유지
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  #v14-fx .v14-petal,
+  #v14-fx .v14-spark { display: none !important; animation: none !important; }
+  #app .turn-flight.v14-fly .hwatu { animation: none !important; }
+  #v14-fx .v14-bubble { animation: none !important; }
+}

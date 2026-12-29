@@ -1,4 +1,8 @@
-# 곰같은여우의 꽃맞고 · GitHub 기준 소스
+# 토몽이맞고 v23 · GitHub Pages 배포
+
+현재 서비스되는 게임은 `site/`의 토몽이맞고 v23 독립 웹 소스입니다. `npm test`로 파일과 참조를 검사하고 `npm run build`로 `site/` 전체를 `dist/`에 복사합니다. GitHub Pages는 이 `dist/`를 `FlowerMatgo/` 경로에 게시합니다. 기존 `src/`와 `public/`은 이전 버전 보존용이며 배포 빌드에 사용하지 않습니다. v23 원본은 2026-12-30 제공된 `tomongi-matgo-v23-20261230.zip`(SHA-256 `f2fe1a0c3c6544e0eaafb47ebd2da104d06a319c9fcf00498f11ccefc1ad4ad6`)입니다.
+
+## 이전 버전 기록
 
 귀여운 동물 친구들이 등장하는 무료 싱글 맞고 웹게임입니다. 모바일 우선으로 제작하며, 게임머니는 실제 현금과 교환되지 않습니다.
 

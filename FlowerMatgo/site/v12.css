@@ -1,0 +1,204 @@
+/* =====================================================================
+   토몽이맞고 v12 — 판 확인 바 재배치 · 흔들기 전용 3D 방울 토큰 · 인게임 즉시 속도 토글
+   1) 고·스톱 "판 확인" 바(.decision-review): v11의 상단 고정 바가 보유 냥·도감·도움말·타이틀을
+      가리던 P0 겹침 버그. v12.js가 .decision-review 노드를 내 정보 행(.player-status) 안으로 옮기고,
+      이 파일은 그 상태에서만 행 오른쪽 슬롯(특수 행동 칩과 같은 자리, 44px)으로 배치한다.
+      -> 보유 냥·타이틀·도감·도움말·홈 버튼과 0px 겹침 (5해상도).
+   2) 흔들기 방울: 기존 256px rani-shake-bell-v1.webp 확대(124%)를 버리고
+      bomb-token·gookjin-token과 같은 96px 톤/비율의 전용 3D 투명 토큰 assets/v12/shake-token.webp.
+   3) 인게임 즉시 속도 토글(1× </-> 1.5×): v12.js가 44px 슬림 토큰(속도 / 1×)을 주입.
+      · 모바일(≤650px): 상단 상대 HUD 줄(.opponent-hud) 오른쪽 끝 — '8장' 배지 오른쪽 (44×44)
+      · 데스크톱(≥651px): 헤더 타이틀 옆(.game-title) 인라인 — 타이틀 문구와 지갑 사이 빈 공간
+      버튼은 v10.js data-v10-action="speed-toggle" 핸들러 그대로(클릭 -> setSpeed).
+   0 SVG · 0 유니코드 임시 아이콘 · prefers-reduced-motion 존중. v11.css 뒤에 로드.
+   ===================================================================== */
+
+:root {
+  --v12-ink: #4A3018;
+  --v12-silk-line: rgba(170, 130, 80, .32);
+  --v12-ease: cubic-bezier(.25, .8, .3, 1);
+}
+
+/* =====================================================================
+   1. 고·스톱 판 확인 바 — 내 정보 행(.player-status) 오른쪽 슬롯
+      (v12.js가 .decision-review를 .player-status 안으로 옮긴 뒤에만 적용)
+   ===================================================================== */
+#app .scene--game .player-status > .decision-review {
+  position: static !important;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  z-index: auto !important;
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  margin: 0 4px 0 auto !important;
+  padding: 0 !important;
+  max-width: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: #FFF9E8 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+#app .scene--game .player-status > .decision-review > span {
+  color: #FFF9E8 !important;
+  text-shadow: 0 1px 0 rgba(6, 34, 26, .72) !important; /* v18: 12px 안내 blur 제거(크리스프) */
+  white-space: nowrap !important;
+}
+@media (max-width: 650px) {
+  #app .scene--game .player-status > .decision-review { gap: 0 !important; }
+  #app .scene--game .player-status > .decision-review > span { display: none !important; }
+}
+
+/* =====================================================================
+   2. 흔들기 전용 3D 방울 토큰 — 폭탄·국진 토큰과 같은 96px 캔버스/비율
+      v11은 256px 자산을 background-size:124%로 확대했지만, 이제 16/18px 상자에 contain.
+   ===================================================================== */
+#app .scene--game .special-controls .action-chip .v11-chip-ic--shake {
+  width: 16px !important;
+  height: 16px !important;
+  background-image: url('assets/v12/shake-token.webp') !important;
+  background-size: contain !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+@media (min-width: 651px) {
+  #app .scene--game .special-controls .action-chip .v11-chip-ic--shake {
+    width: 18px !important;
+    height: 18px !important;
+  }
+}
+@media (max-width: 650px) {
+  #app .scene--game .special-controls.v11-scroll .action-chip .v11-chip-ic--shake {
+    width: 14px !important;
+    height: 14px !important;
+  }
+}
+@media (max-width: 380px) {
+  #app .scene--game .special-controls.v11-scroll .action-chip .v11-chip-ic--shake {
+    width: 13px !important;
+    height: 13px !important;
+  }
+  #app .scene--game .special-controls .action-chip .v11-chip-ic--shake {
+    width: 14px !important;
+    height: 14px !important;
+  }
+}
+
+/* =====================================================================
+   3. 인게임 즉시 속도 토글 (1× </-> 1.5×)
+      v12.js가 주입: <button class="v12-ingame-speed" data-v10-action="speed-toggle">
+                       <span class="v12-speed-cap">속도</span><span class="v12-speed-val">1×</span>
+                     </button>
+      버튼 하나로 두 상태를 오간다 — v10.js speed-toggle 핸들러 그대로.
+   ===================================================================== */
+#app .scene--game .v12-ingame-speed {
+  position: absolute;
+  left: calc(100% + 42px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  box-sizing: border-box;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 3px;
+  border: 1px solid var(--v12-silk-line);
+  border-radius: 13px;
+  background-color: rgba(255, 252, 244, .95);
+  background-image: linear-gradient(180deg, rgba(255, 253, 248, .99) 0%, rgba(255, 252, 244, .92) 100%);
+  color: var(--v12-ink);
+  font-family: 'Rani Jua', 'Pretendard', 'Malgun Gothic', sans-serif;
+  line-height: 1;
+  letter-spacing: -.1px;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), 0 1px 3px rgba(0, 0, 0, .16);
+  transition: transform .12s var(--v12-ease), filter .12s ease, box-shadow .12s ease;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  z-index: 5;
+}
+#app .scene--game .v12-ingame-speed[hidden] { display: none !important; }
+#app .scene--game .v12-ingame-speed .v12-speed-cap {
+  color: #6B4A2C;
+  font-family: 'Pretendard', 'Malgun Gothic', sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.1px;
+  pointer-events: none;
+}
+#app .scene--game .v12-ingame-speed .v12-speed-val {
+  color: var(--v12-ink);
+  font-family: 'Rani Jua', 'Pretendard', 'Malgun Gothic', sans-serif;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1;
+  pointer-events: none;
+}
+/* 1.5× 빠르게: v9 호박 역할 토큰 (폭탄 칩과 같은 톤) */
+#app .scene--game .v12-ingame-speed.is-fast,
+#app .scene--game .v12-ingame-speed[aria-pressed="true"] {
+  border-color: rgba(255, 242, 205, .55);
+  background-color: #EBAA2C;
+  background-image: linear-gradient(180deg, #F5BA3B 0%, #EBAA2C 55%, #DF961C 100%);
+  color: #3B1A02;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .30), 0 1px 3px rgba(0, 0, 0, .18);
+}
+#app .scene--game .v12-ingame-speed.is-fast .v12-speed-cap { color: #5A2A04; }
+#app .scene--game .v12-ingame-speed.is-fast .v12-speed-val { color: #3B1A02; }
+#app .scene--game .v12-ingame-speed:active {
+  transform: translateY(calc(-50% + 1.5px)) scale(.985);
+  filter: brightness(.97);
+}
+#app .scene--game .v12-ingame-speed:focus-visible {
+  outline: 2px solid rgba(245, 186, 59, .85);
+  outline-offset: 2px;
+}
+
+/* 데스크톱(≥651px): 헤더 타이틀 옆 인라인 (타이틀 문구와 지갑 사이 빈 공간) */
+@media (min-width: 651px) {
+  #app .scene--game .game-title > .v12-ingame-speed {
+    position: static;
+    transform: none;
+    margin-left: 3px;
+  }
+  #app .scene--game .game-title > .v12-ingame-speed:active { transform: translateY(1.5px) scale(.985); }
+}
+
+/* 좁은 폰(≤380px): '8장' 배지를 왼쪽으로 살짝 당겨 오른쪽에 44px 토글 자리를 낸다
+   (장식용 반짝이 .opponent-hud__sparkle는 그 자리에 겹치므로 숨김) */
+@media (max-width: 380px) {
+  #app .scene--game .opponent-hud .opponent-hand { left: calc(100% - 14px); }
+  #app .scene--game .opponent-hud .opponent-hud__sparkle { display: none !important; }
+  #app .scene--game .opponent-hud > .v12-ingame-speed { left: calc(100% + 22px); }
+}
+
+/* =====================================================================
+   4. 모션 최소화
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  #app .scene--game .v12-ingame-speed { transition: none; }
+  #app .scene--game .v12-ingame-speed:active,
+  #app .scene--game .game-title > .v12-ingame-speed:active { transform: translateY(-50%); }
+  #app .scene--game .game-title > .v12-ingame-speed { transform: none; }
+  #app .scene--game .game-title > .v12-ingame-speed:active { transform: none; }
+}

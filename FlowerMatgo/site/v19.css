@@ -1,0 +1,321 @@
+/* =====================================================================
+   토몽이맞고 v19 — 실기기 제보 4대 UX/레이아웃 긴급 수정 (아이보리 한지 v13 DNA 유지)
+
+   사용자 제보 (실기기 스크린샷 3장):
+     1. "바닥패 완전 공간 부족....."            -> 바닥패 상단·하단 잘림
+     2. "추천에 저마크도 너무크고..... 패위에 작게 살짝만 나오거나" -> 거대 별 메달
+     3. "그만치기 글씨도 좀 이상하고. 그외 글씨들 폰트가 좀 잘 안보여.." -> 결과 모달·인게임 작은 글씨
+     4. "17초 · 자동치기 꺼짐" 우측 칩 글자 잘림
+   추가 지시: "상대패 내패 부분을 좀 줄여보자." · "패 추천 보여주려고 그사이 여백도 넣은거같은데 .. 이런 불필요한거 줄이고"
+
+   원인 (v18 실측):
+     - .scene--game 4행 그리드에서 player-area = 손패 174px + 내패 72px + 상태 44px + 4 = 294px.
+       그중 손패 174px 은 2줄 손패 타일 공식(hand-tile-height×2+15)으로 잡아둔 값인데
+       실제 손패는 1줄(83.9px)뿐이고, 남는 50px 는 거대 추천 메달(46px)을 띄우려고 비워 둔 공간.
+     - 바닥패 카드 폭이 vw 로만 정해져(예: clamp(55px,17.3vw,74px)) 세로 여유와 무관 -> 짧은 화면에서 필드 밖으로 넘쳐 잘림.
+     - 추천 배지: .v6-rec-badge__emblem 46px + label 11px 를 세로로 쌓은 52px 메달 + 손패 위 여백 24px.
+     - 결과 모달 '그만치기': .result-actions .btn--quiet { font-size:12px } + Jua 단일 굵기(font-synthesis:none)
+       -> 18.72px '다음 판 치기' 옆에서 12px 가늘은 글씨.
+     - 자동치기 칩: 48px 폭 − 좌우 패딩 6px = 내용 42px 안에 4글자('자동치기') -> 실기기 폰트에서 글자 끝이 잘림.
+
+   v19 해법:
+     1. 상대패(61->42/40/36) · 미션 띠(87->~70) · 내패(72->50/46/42) · 상태(44->36) 다이어트 ->
+        바닥패가 실제로 쓸 수 있는 높이는 390×844 에서 288->약 410px.
+     2. 손패 영역 = 손패 카드 높이 + 추천 알약(18px)만 들어갈 만큼으로 축소(174->카드+42) · 손패 위 24px 패딩 제거.
+     3. 바닥패 카드 폭은 v19.js 가 '실제 필드 폭·높이'에 맞춰 --v19-cw 로 계산(8장 4×2 · 12장 4×3 · 잘림 0).
+     4. 추천 마크: 46px 메달 -> 18px 슬림 알약(12px 미니 별 + '추천' 10.5px), 카드 상단 가장자리에 7px 겹쳐 부착.
+     5. 결과 모달 '그만치기' = '다음 판 치기'와 같은 폰트 패밀리·굵기로 15~18px. 설명·캡션·인게임 라벨 크기·굵기·명암 보강.
+     6. 우측 칩 열 48->54px + 라벨을 Pretendard 800 으로 -> 360·390 폭에서도 '자동치기/꺼짐' 글자 잘림 0.
+
+   · 그라디언트·그림자 색 추가 0 (기존 표면 유지) · 벡터 이미지 0 · 유니코드 아이콘 0
+   · 로직/저장값/이벤트/ARIA 변경 0 (CSS + 바닥패 폭 계산 JS만)
+   ===================================================================== */
+
+/* =====================================================================
+   1. 인게임 세로 배분 (≤650px) — 줄어든 만큼 전부 바닥패(1fr)로 돌아간다
+   ===================================================================== */
+@media (max-width: 650px) {
+  #app .scene--game {
+    --v19-status-h: 36px;                 /* 내 점수 띠 44 -> 36 */
+    --v19-rack-h: 50px;                   /* 내 획득패 72 -> 50 */
+    --v19-opp-h: 42px;                    /* 상대 획득패 61 -> 42 */
+    --v19-hand-card-h: calc(-23.0323px + 27.4194vw);   /* v5 손패 카드 높이 공식 그대로 */
+    --v19-hand-h: calc(var(--v19-hand-card-h) + 42px); /* 카드 + 추천 알약 18 + 좌우 여백 24 */
+    grid-template-rows:
+      max(52px, calc(48px + env(safe-area-inset-top)))
+      clamp(44px, 6svh, 50px)             /* 상대 HUD 53.2 -> 50 (속도 버튼 44px 는 반드시 들어가게) */
+      minmax(0, 1fr)                      /* 바닥패 필드 — 남는 세로 전부 */
+      calc(var(--v19-status-h) + var(--v19-rack-h) + var(--v19-hand-h) + max(env(safe-area-inset-bottom), 4px)) !important;
+  }
+  #app .scene--game .player-area {
+    grid-template-rows: var(--v19-status-h) var(--v19-rack-h) var(--v19-hand-h) !important;
+  }
+}
+@media (max-width: 650px) and (max-height: 700px) {
+  #app .scene--game { --v19-rack-h: 46px; --v19-opp-h: 40px; }
+}
+@media (max-width: 650px) and (max-height: 560px) {
+  #app .scene--game { --v19-rack-h: 42px; --v19-opp-h: 36px; --v19-status-h: 32px; }
+}
+
+/* =====================================================================
+   2. 내 점수 띠(상태 행) 슬림 + 작은 글씨 보강
+   ===================================================================== */
+@media (max-width: 650px) {
+  #app .scene--game .player-status { min-height: 0 !important; height: 100% !important; }
+  #app .scene--game .player-mini-avatar { width: 31px !important; bottom: -3px !important; }
+  #app .scene--game .player-status strong { font-size: 18px !important; }
+  #app .scene--game .me-badge { font-size: 10.5px !important; padding: 1px 5px !important; }
+  /* 판 확인 중 바(.decision-review, 44px)가 상태 행에 뜬 상태만 상태 행을 44px 로 되돌려 겹침 0 */
+  #app .scene--game:has(.decision-review) {
+    grid-template-rows:
+      max(52px, calc(48px + env(safe-area-inset-top)))
+      clamp(44px, 6svh, 50px)
+      minmax(0, 1fr)
+      calc(44px + var(--v19-rack-h) + var(--v19-hand-h) + max(env(safe-area-inset-bottom), 4px)) !important;
+  }
+  #app .scene--game .player-area:has(.decision-review) {
+    grid-template-rows: 44px var(--v19-rack-h) var(--v19-hand-h) !important;
+  }
+}
+
+/* =====================================================================
+   3. 상대패 · 내패(획득패 랙) 슬림 다이렉트 다이어트
+      카드 폭은 랙 높이에서 역산: (랙높이 - 여백) × 248/340
+   ===================================================================== */
+@media (max-width: 650px) {
+  /* ---- 상대패 ---- */
+  #app .scene--game .captured-grid { height: var(--v19-opp-h) !important; }
+  #app .scene--game .collection-rack--opponent { height: 100% !important; padding: 1px 4px !important; }
+  #app .scene--game .collection-rack--opponent .collection-groups { height: 100% !important; }
+  #app .scene--game .collection-rack--opponent .collection-group { padding: 1px 2px !important; }
+  #app .scene--game .collection-rack--opponent .collection-preview {
+    --capture-card-width: calc((var(--v19-opp-h) - 6px) * 0.7294) !important;
+  }
+  #app .scene--game .collection-rack--opponent .capture-counters { height: 100% !important; }
+
+  /* ---- 내패 ---- */
+  #app .scene--game .collection-rack--human { padding: 1px 4px !important; }
+  #app .scene--game .collection-rack--human .collection-groups { height: 100% !important; }
+  #app .scene--game .collection-rack--human .collection-group { padding: 1px 2px !important; }
+  #app .scene--game .collection-rack--human .collection-preview { overflow: hidden !important; }
+  #app .scene--game .collection-rack--human .collection-preview .hwatu {
+    width: calc((var(--v19-rack-h) - 8px) * 0.7294) !important;
+  }
+  #app .scene--game .collection-rack--human .capture-counters { height: 100% !important; }
+
+  /* ===== 획득패 칸(collection-group) 터치 영역 44px 보장 =====
+     랙을 슬림하게 줄인 만큼 부족한 높이는 ::after 히트 슬로프로 채운다.
+     (랙 안쪽 overflow: hidden 을 풀고 카드 미리보기(.collection-preview)만 잘라 낸다) */
+  #app .scene--game .collection-rack--opponent .collection-group,
+  #app .scene--game .collection-rack--human .collection-group { overflow: visible !important; }
+  #app .scene--game .collection-rack--opponent .collection-preview,
+  #app .scene--game .collection-rack--human .collection-preview { overflow: hidden !important; }
+  #app .scene--game .collection-rack--opponent .collection-group::after {
+    content: ''; position: absolute; left: 0; right: 0;
+    top: calc(min(0px, (48px - var(--v19-opp-h)) / -2));
+    bottom: calc(min(0px, (48px - var(--v19-opp-h)) / -2));
+  }
+  #app .scene--game .collection-rack--human .collection-group::after {
+    content: ''; position: absolute; left: 0; right: 0;
+    top: calc(min(0px, (48px - var(--v19-rack-h)) / -2));
+    bottom: calc(min(0px, (48px - var(--v19-rack-h)) / -2));
+  }
+
+  /* 무르기 칩(44px)이 우측 열에 뜨는 잠깐 동안은 손패 영역을 칩 3개가 들어갈 만큼(160px) 확보 */
+  #app .scene--game:has(.v5-undo-chip) {
+    --v19-hand-h: max(calc(var(--v19-hand-card-h) + 42px), 160px);
+  }
+}
+
+/* 획득 현황 카운터(광·열·띠·피) — 작은 글씨 키우고 또렷하게 */
+#app .scene--game .capture-counters { gap: 2px !important; padding: 0 !important; }
+#app .scene--game .capture-counter { padding: 0 1px !important; gap: 1px !important; }
+#app .scene--game .capture-counter i { font-size: 9.5px !important; }
+#app .scene--game .capture-counter b { font-size: 11px !important; }
+
+/* =====================================================================
+   4. 미션 띠 — 여백·미니 카드 슬림 (87 -> ~70) + '여름 미션' 라벨 또렷하게
+   ===================================================================== */
+@media (max-width: 650px) {
+  #app .scene--game .mission-status-row .mission-panel { padding: 3px 8px 4px !important; gap: 1px !important; }
+  #app .scene--game .mission-status-row .mission-panel__content { gap: 1px !important; }
+  #app .scene--game .mission-status-row .mission-mini { width: clamp(22px, 6.1vw, 27px) !important; }
+  #app .scene--game .mission-status-row .mission-panel__reward strong { font-size: 12.5px !important; font-weight: 800 !important; }
+}
+#app .scene--game .mission-status-row .mission-panel__title {
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif !important;
+  font-size: clamp(11.5px, 3.1vw, 13px) !important;
+  font-weight: 800 !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.2px !important;
+  color: #3a2716 !important;
+}
+#app .scene--game .mission-status-row .center-status .guide-pill {
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.3px !important;
+  padding: 0 8px !important;
+  color: #2D2118 !important;
+}
+
+/* =====================================================================
+   5. 손패 영역 — 추천 메달용 빈 여백 제거 · 족보 칩 슬림
+   ===================================================================== */
+@media (max-width: 650px) {
+  #app .scene--game .hand-workspace .my-hand { padding: 4px 4px 4px !important; }
+  #app .scene--game .v5-jokbo-bar { top: 1px !important; height: 20px !important; padding: 1px 3px !important; }
+  #app .scene--game .v5-jokbo-chip { height: 17px !important; padding: 1px 4px !important; font-size: 10px !important; }
+  #app .scene--game .v5-jokbo-chip i { font-size: 10px !important; }
+  #app .scene--game .v5-jokbo-chip b { font-size: 10px !important; color: #7a4a12 !important; }
+}
+
+/* =====================================================================
+   5-2. 바닥패(초록 담요 필드) — v19.js 가 계산한 --v19-cw 로 카드 폭 확정
+        (8장 4×2 · 12장 4×3 · 5해상도에서 잘림 0px)
+   ===================================================================== */
+#app .scene--game .floor-area[data-v19-cw] .hwatu {
+  width: var(--v19-cw) !important;
+  max-width: var(--v19-cw) !important;
+  height: auto !important;
+}
+#app .scene--game .floor-area[data-v19-cw] {
+  overflow: hidden !important;
+  align-content: center !important;
+  justify-content: center !important;
+}
+
+/* =====================================================================
+   6. 추천 마크 — 거대 별 메달(46px) 삭제 -> 18px 슬림 알약(12px 미니 별 + '추천')
+   ===================================================================== */#app .scene--game .my-hand > .v6-rec-badge {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  width: auto !important;
+  height: 18px !important;
+  min-height: 0 !important;
+  padding: 0 6px 0 2px !important;
+  border: 1px solid #cf9026 !important;
+  border-radius: 999px !important;
+  background: #fff3c2 !important;
+  background-image: none !important;
+  box-shadow: 0 1px 0 rgba(122, 66, 8, .5), 0 1px 2px rgba(45, 22, 4, .28) !important;
+  filter: none !important;
+  transform: translate(-50%, calc(-100% + 7px)) !important;
+  animation: none !important;
+}
+#app .scene--game .v6-rec-badge__emblem {
+  width: 12px !important;
+  height: 12px !important;
+  margin: 0 !important;
+  animation: none !important;
+  filter: none !important;
+}
+#app .scene--game .v6-rec-badge__label {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: #4a2202 !important;
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif !important;
+  font-size: 10.5px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  letter-spacing: -0.1px !important;
+  text-shadow: none !important;
+  white-space: nowrap !important;
+}
+/* 추천 카드는 4px만 살짝 올린다 (알약이 7px 겹쳐 앉을 수 있게) */
+#app .scene--game .my-hand .hwatu.v5-rec-card { transform: translateY(-4px); }
+#app .scene--game .my-hand .hwatu.v5-rec-card:hover,
+#app .scene--game .my-hand .hwatu.v5-rec-card:focus-visible { transform: translateY(-16px) scale(1.04) rotate(-1deg); }
+
+/* =====================================================================
+   7. 우측 타이머 · 자동치기 칩 — 48 -> 54px 열, 라벨 Pretendard 800 (글자 잘림 0)
+   ===================================================================== */
+@media (max-width: 650px) {
+  #app .scene--game .hand-workspace { grid-template-columns: minmax(0, 1fr) minmax(54px, 13%) !important; gap: 3px !important; }
+  #app .scene--game .player-controls { width: 100% !important; }
+  #app .scene--game .turn-clock { width: 100% !important; min-width: 54px !important; }
+  #app .scene--game .turn-clock__time { font-size: 11px !important; }
+  #app .scene--game .turn-clock__time strong { font-size: 22px !important; color: #a83a20 !important; }
+  #app .scene--game .action-chip--auto { width: 100% !important; min-width: 54px !important; padding: 5px 1px 6px !important; }
+}
+#app .scene--game .auto-control__title {
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.25px !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+  color: #2D2118 !important;
+}
+#app .scene--game .auto-control__state {
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.2px !important;
+  line-height: 1.1 !important;
+  padding: 1px 5px !important;
+  color: #3d2c1c !important;
+}
+@media (max-width: 650px) {
+  #app .scene--game .auto-control__state { font-size: 10.5px !important; padding: 1px 5px !important; color: #3d2c1c !important; }
+}
+
+/* =====================================================================
+   8. 인게임 작은 라벨 — '고 없음' · '남은 패' · '점' · '8장' · '나'
+   ===================================================================== */
+#app .scene--game .player-status .go-count { font-size: 12px !important; font-weight: 850 !important; color: #3a2a18 !important; }
+#app .scene--game .deck-pile small { font-size: 11.5px !important; font-weight: 850 !important; }
+#app .scene--game .deck-pile small b { font-size: 12.5px !important; font-weight: 800 !important; }
+#app .scene--game .score-badge small { font-size: 11px !important; color: #6b4a22 !important; }
+#app .scene--game .opponent-hand__count { font-size: 11px !important; }
+#app .scene--game .v12-speed-cap { font-size: 11px !important; }
+
+/* =====================================================================
+   9. 결과 모달 — '그만치기' 교정 + 작은 설명·캡션 가독성 일괄 보강
+   ===================================================================== */
+#app .scene--game .result-actions .btn--quiet {
+  font-family: 'Rani Jua', Pretendard, 'Malgun Gothic', sans-serif !important;
+  font-size: clamp(15px, 4.3vw, 18px) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.2px !important;
+  color: #2D2118 !important;
+  min-height: 48px !important;
+  padding: 8px 12px !important;
+}
+#app .scene--game .result-hero__words p { font-size: 13px !important; font-weight: 700 !important; color: #44301e !important; }
+#app .scene--game .result-duel__player > span { font-size: 12px !important; font-weight: 800 !important; color: #44301e !important; }
+#app .scene--game .result-duel__player em { font-size: 11px !important; font-weight: 900 !important; color: #186b45 !important; }
+#app .scene--game .result-duel__player .v5-base-score { font-size: 11px !important; font-weight: 850 !important; color: #4f381f !important; }
+#app .scene--game .result-card-peek > span { font-size: 12px !important; font-weight: 850 !important; color: #44301e !important; }
+#app .scene--game .result-prize > span { font-size: 12.5px !important; font-weight: 800 !important; color: #50321a !important; }
+#app .scene--game .double-offer p { font-size: 12.5px !important; font-weight: 700 !important; line-height: 1.5 !important; color: #44301e !important; }
+#app .scene--game .settlement-details summary { font-size: 12.5px !important; font-weight: 850 !important; color: #33241a !important; }
+#app .scene--game .settlement-details li span { font-size: 11.5px !important; color: #44301e !important; }
+#app .scene--game .settlement-details li strong { font-size: 11.5px !important; color: #7a3a1a !important; }
+#app .scene--game .rsb-item { font-size: 11.5px !important; font-weight: 850 !important; color: #44301e !important; }
+#app .scene--game .result-stats > div > span { font-size: 12px !important; font-weight: 800 !important; color: #44301e !important; }
+#app .scene--game .result-wallet { font-size: 12.5px !important; font-weight: 850 !important; color: #44301e !important; }
+#app .scene--game .result-wallet b { font-size: 14px !important; font-weight: 800 !important; color: #a63a1a !important; }
+
+/* =====================================================================
+   10. 데스크톱(≥651px) — 추천 메달용 30px 여백 제거 + 슬림 알약
+   ===================================================================== */
+@media (min-width: 651px) {
+  #app .scene--game .hand-workspace { margin-top: 6px !important; }
+}
+
+/* =====================================================================
+   11. 모션 최소화
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  #app .scene--game .v6-rec-badge,
+  #app .scene--game .v6-rec-badge__emblem { animation: none !important; }
+}

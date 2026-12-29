@@ -1,0 +1,233 @@
+/* =====================================================================
+   토몽이맞고 v21 — 최신화 패치 (롤링 점수·비중복 팝업 큐·버튼 텐션·타격 손맛·결과 연출 정리)
+
+   1) Odometer 롤링 카운터 — .v21-odo (v21.js 가 대상 숫자 요소에 붙임)
+      tabular-nums 로 자릿수 폭을 고정해 숫자가 굴러도 옆 글자가 흔들리지 않는다.
+   2) 비중복 족보·특수 팝업 큐
+      - 앞 현판이 조기에 지워졌을 때 이어 보여 주는 복제본 .v21-rescued: 등장/퇴장 애니메이션을 끄고
+        최종 상태(현판 또렷하게, 꽃잎·금가루 숨김)로 고정한다.
+      - 족보 완성 알림(.score-set) 복제본도 같은 방식으로 정지 상태.
+   3) 버튼 눌림 텐션 0.96 — .v21-press / :active (개별 scale 속성이라 기존 transform·리프트와 충돌하지 않는다)
+   4) 작은 타격 손맛 — #v21-fx .v21-hit (히트 플래시 · 링 · 스파크)
+   5) 결과 화면 승패 연출 정리 — 무승부 안내 문구의 메달 겹침 제거, 승리/패배/무승부 메달 링 펄스
+
+   - 그라디언트 0 · SVG 0 · 외부 주소 0 · 작은 글씨 blur 그림자 0
+   ===================================================================== */
+
+/* =====================================================================
+   1. Odometer — tabular-nums 광학 정렬
+   ===================================================================== */
+.v21-odo,
+#app .v8-roll,
+#app .v8-roll__num {
+  font-variant-numeric: tabular-nums !important;
+  font-feature-settings: "tnum" 1, "lnum" 1 !important;
+}
+#app .scene--game .score-badge strong.v21-odo,
+#app .scene--game .player-status strong.v21-odo,
+#app .scene--game .game-wallet b.v21-odo,
+#app .scene--game .result-wallet b.v21-odo,
+#app .scene--game .preview-pill__final b.v21-odo,
+#app .scene--game .decision-score strong.v21-odo,
+#app .scene--game .decision-preview__head strong.v21-odo {
+  text-align: right;
+}
+/* v8 결과 롤업 중 원본 숫자(작은 단위 '점'·'냥' 포함)를 함께 투명하게 — 겹쳐 보이던 단위 제거 */
+#app .v8-num-hidden,
+#app .v8-num-hidden * {
+  color: transparent !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+}
+
+/* =====================================================================
+   2. 비중복 팝업 큐 — 이어 보여 주는 복제본(정지 상태)
+   ===================================================================== */
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque.v21-rescued[data-v8cut] .cutin-banner__ribbon {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque.v21-rescued[data-v8cut] .v8-petals,
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque.v21-rescued[data-v8cut] .cutin-banner__spark,
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque.v21-rescued[data-v8cut] .v8-rays,
+body .cutin-banner.v8-cutin-plaque.v8-cutin-plaque.v21-rescued[data-v8cut] .v8-hitflash {
+  display: none !important;
+  animation: none !important;
+}
+.cutin-banner.v21-rescued,
+.cutin-banner.v21-rescued * {
+  animation: none !important;
+}
+.cutin-banner.v21-rescued .cutin-banner__ribbon {
+  opacity: 1 !important;
+  transform: none !important;
+}
+.cutin-banner.v21-rescued .v8-petals,
+.cutin-banner.v21-rescued .cutin-banner__spark {
+  display: none !important;
+}
+.score-set.v21-rescued {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+/* =====================================================================
+   3. 버튼 눌림 텐션 0.96 — 개별 scale 속성(기존 transform 과 합성)
+   ===================================================================== */
+button.v21-press,
+a.btn.v21-press,
+[role="button"].v21-press {
+  scale: .96 !important;
+}
+button:active:not(.hwatu):not(:disabled),
+a.btn:active,
+[role="button"]:active:not(:disabled) {
+  scale: .96;
+}
+
+/* =====================================================================
+   4. 작은 타격 손맛 — 히트 플래시 · 링 · 스파크 (≤340ms)
+   ===================================================================== */
+#v21-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  overflow: hidden;
+}
+#v21-fx .v21-hit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+#v21-fx .v21-hit__flash {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff4cf;
+  box-shadow: 0 0 0 1px rgba(255, 226, 160, .92);
+  opacity: 0;
+  animation: v21-hit-flash .22s ease-out both;
+}
+#v21-fx .v21-hit--big .v21-hit__flash {
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  background: #ffe9b8;
+  box-shadow: 0 0 0 1px rgba(255, 196, 110, .95);
+}
+#v21-fx .v21-hit__ring {
+  position: absolute;
+  left: -11px;
+  top: -11px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 231, 168, .95);
+  opacity: 0;
+  animation: v21-hit-ring .30s ease-out both;
+}
+#v21-fx .v21-hit--big .v21-hit__ring {
+  left: -14px;
+  top: -14px;
+  width: 28px;
+  height: 28px;
+  border-color: rgba(255, 214, 130, .98);
+  animation-duration: .34s;
+}
+#v21-fx .v21-hit__spark {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffe9b0;
+  opacity: 0;
+  animation: v21-hit-spark .30s ease-out both;
+  animation-delay: var(--v21-delay, 0ms);
+}
+#v21-fx .v21-hit--big .v21-hit__spark {
+  width: 5px;
+  height: 5px;
+  background: #ffdf9a;
+}
+@keyframes v21-hit-flash {
+  0% { opacity: 0; transform: scale(.5); }
+  22% { opacity: .95; transform: scale(1.12); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+@keyframes v21-hit-ring {
+  0% { opacity: .9; transform: scale(.55); }
+  100% { opacity: 0; transform: scale(1.7); }
+}
+@keyframes v21-hit-spark {
+  0% { opacity: 0; transform: translate(0, 0) scale(.6); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--v21-dx, 14px), var(--v21-dy, 8px)) scale(.4); }
+}
+
+/* =====================================================================
+   5. 결과 화면 승패 연출 정리
+   ===================================================================== */
+/* 결과 히어로: 오른쪽 메달(42~64px) 아래로 안내 문구가 파고들던 겹침 제거 — 승/패/무승부 공통 */
+#app .scene--game .result-box .result-hero__words {
+  padding-right: 46px !important;
+}
+@media (min-width: 651px) {
+  #app .scene--game .result-box .result-hero__words {
+    padding-right: 74px !important;
+  }
+}
+/* 승리: 금빛 메달 펄스 링 / 패배·무승부: 차분한 쿨톤 링 */
+#app .scene--game .result-box[data-v21-outcome="win"] .result-medal::after,
+#app .scene--game .result-box[data-v21-outcome="lose"] .result-medal::after,
+#app .scene--game .result-box[data-v21-outcome="draw"] .result-medal::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 226, 140, .92);
+  pointer-events: none;
+  animation: v21-win-pulse 1s ease-out 1 both;
+}
+#app .scene--game .result-box[data-v21-outcome="lose"] .result-medal::after {
+  border-color: rgba(176, 204, 224, .85);
+  animation-name: v21-cool-fade;
+}
+#app .scene--game .result-box[data-v21-outcome="draw"] .result-medal::after {
+  border-color: rgba(196, 178, 226, .85);
+  animation-name: v21-cool-fade;
+}
+@keyframes v21-win-pulse {
+  0% { opacity: 0; transform: scale(.82); }
+  30% { opacity: .95; }
+  100% { opacity: 0; transform: scale(1.42); }
+}
+@keyframes v21-cool-fade {
+  0% { opacity: 0; transform: scale(.94); }
+  40% { opacity: .55; }
+  100% { opacity: 0; transform: scale(1.06); }
+}
+
+/* =====================================================================
+   6. 모션 최소화
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  #v21-fx {
+    display: none !important;
+  }
+  #app .scene--game .result-box .result-medal::after {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}

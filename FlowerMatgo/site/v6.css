@@ -1,0 +1,549 @@
+/* =====================================================================
+   토몽이맞고 v6 — 전용 3D 한국 전통 아이콘 세트 · 유니코드 임시 아이콘 퇴출 ·
+   추천 패 플로팅 엠블럼(카드 밖 오버레이 레이어) · 결과 승/패/무 3D 메달
+   Appended after v5.css so these rules win the cascade.
+   ===================================================================== */
+
+/* ---------- 0. 공통: v6 3D 아이콘 스프라이트 ---------- */
+.v6-ic {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 1.3em;
+  height: 1.3em;
+  vertical-align: middle;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  line-height: 1;
+  font-style: normal;
+  text-indent: 0;
+  overflow: visible;
+}
+
+/* UI 토큰 6종 (3×2): info·attend·mission / sound·auto·undo */
+.v6-ic--info, .v6-ic--attend, .v6-ic--mission, .v6-ic--sound, .v6-ic--auto, .v6-ic--undo {
+  background-image: url('assets/v6/token-sheet.webp');
+  background-size: 300% 200%;
+}
+.v6-ic--info { background-position: 0% 0%; }
+.v6-ic--attend { background-position: 50% 0%; }
+.v6-ic--mission { background-position: 100% 0%; }
+.v6-ic--sound { background-position: 0% 100%; }
+.v6-ic--auto { background-position: 50% 100%; }
+.v6-ic--undo { background-position: 100% 100%; }
+
+/* 족보 4종 (2×2): 홍단·청단 / 초단·고도리 */
+.v6-ic--jokbo-hongdan, .v6-ic--jokbo-cheongdan, .v6-ic--jokbo-chodan, .v6-ic--jokbo-godori {
+  background-image: url('assets/v6/jokbo-sheet.webp');
+  background-size: 200% 200%;
+}
+.v6-ic--jokbo-hongdan { background-position: 0% 0%; }
+.v6-ic--jokbo-cheongdan { background-position: 100% 0%; }
+.v6-ic--jokbo-chodan { background-position: 0% 100%; }
+.v6-ic--jokbo-godori { background-position: 100% 100%; }
+
+/* 위험 3종 (3×1): 광박·피박·멍따 */
+.v6-ic--risk-gwang, .v6-ic--risk-pi, .v6-ic--risk-meong {
+  background-image: url('assets/v6/risk-sheet.webp');
+  background-size: 300% 100%;
+}
+.v6-ic--risk-gwang { background-position: 0% 0%; }
+.v6-ic--risk-pi { background-position: 50% 0%; }
+.v6-ic--risk-meong { background-position: 100% 0%; }
+
+/* 결과 메달 (3×1): 승·패·무 */
+.v6-ic--medal-win, .v6-ic--medal-lose, .v6-ic--medal-draw {
+  background-image: url('assets/v6/medal-sheet.webp');
+  background-size: 300% 100%;
+}
+.v6-ic--medal-win { background-position: 0% 0%; }
+.v6-ic--medal-lose { background-position: 50% 0%; }
+.v6-ic--medal-draw { background-position: 100% 0%; }
+
+/* UI 마크 (3×2): 닫기·왼쪽화살표·오른쪽쉐브론 / 회전·체크·빈원 */
+.v6-ic--close, .v6-ic--arrow-left, .v6-ic--chevron, .v6-ic--flip, .v6-ic--check, .v6-ic--circle {
+  background-image: url('assets/v6/marks-sheet.webp');
+  background-size: 300% 200%;
+}
+.v6-ic--close { background-position: 0% 0%; }
+.v6-ic--arrow-left { background-position: 50% 0%; }
+.v6-ic--chevron { background-position: 100% 0%; }
+.v6-ic--flip { background-position: 0% 100%; }
+.v6-ic--check { background-position: 50% 100%; }
+.v6-ic--circle { background-position: 100% 100%; }
+.v6-ic--arrow-right {
+  background-image: url('assets/v6/marks-sheet.webp');
+  background-size: 300% 200%;
+  background-position: 50% 0%;
+  transform: scaleX(-1);
+}
+
+/* 꽃잎·금박 파티클 (2×2): 벚꽃잎·흰꽃 / 금별·금구슬 */
+.v6-ic--blossom, .v6-ic--petal, .v6-ic--spark, .v6-ic--bead {
+  background-image: url('assets/v6/petal-sheet.webp');
+  background-size: 200% 200%;
+}
+.v6-ic--petal { background-position: 0% 0%; }
+.v6-ic--blossom { background-position: 100% 0%; }
+.v6-ic--spark { background-position: 0% 100%; }
+.v6-ic--bead { background-position: 100% 100%; }
+
+/* 황금 엽전 */
+.v6-ic--coin {
+  background-image: url('assets/v6/coin-nyang.webp');
+  background-size: contain;
+  background-position: center;
+}
+
+/* 추천 패 플로팅 엠블럼 */
+.v6-ic--rec {
+  background-image: url('assets/v6/rec-emblem.webp');
+  background-size: contain;
+  background-position: center;
+}
+
+/* ---------- 1. 로비 ---------- */
+.scene--home .v5-info-btn { font-style: normal !important; }
+.v5-info-btn .v6-ic--info {
+  position: relative;
+  z-index: 1;
+  width: 31px !important;
+  height: 31px !important;
+  transform: translateY(-1px) !important;
+  filter: drop-shadow(0 2px 2px rgba(30, 70, 58, .35));
+}
+
+.scene--home .reward-pill--attend .v6-ic--attend {
+  width: 22px !important;
+  height: 22px !important;
+  filter: drop-shadow(0 2px 2px rgba(80, 45, 10, .32));
+}
+
+.scene--home .reward-pill--missions .reward-pill__mark.v6-ic {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  background-image: url('assets/v6/token-sheet.webp') !important;
+  background-size: 300% 200% !important;
+  background-position: 100% 0% !important;
+  background-repeat: no-repeat !important;
+  box-shadow: none !important;
+  font-size: 0 !important;
+  filter: drop-shadow(0 2px 2px rgba(80, 45, 10, .32));
+}
+
+.scene--home .sound-control .v6-ic--sound {
+  width: 22px !important;
+  height: 22px !important;
+  filter: drop-shadow(0 2px 2px rgba(80, 45, 10, .32));
+}
+
+.hero-speech .v6-ic--blossom {
+  width: 13px;
+  height: 13px;
+  margin-left: 2px;
+  vertical-align: -2px;
+}
+.home-invite .v6-ic--blossom { width: 11px; height: 11px; vertical-align: -1px; margin: 0 2px; }
+
+/* ---------- 2. 오프닝 · 난이도 선택 ---------- */
+.opening-kicker .v6-ic--blossom {
+  width: 15px;
+  height: 15px;
+  margin: 0 3px;
+  vertical-align: -3px;
+}
+.scene--select .setup-heading .eyebrow .v6-ic--blossom {
+  width: 14px;
+  height: 14px;
+  margin: 0 2px;
+  vertical-align: -2px;
+}
+.scene--select .nav .btn .v6-ic--arrow-left {
+  width: 15px;
+  height: 15px;
+  margin-right: 3px;
+  vertical-align: -2px;
+}
+.opponent-card__check .v6-ic {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+.scene--select .wallet strong .v6-ic--coin {
+  width: 20px;
+  height: 20px;
+  margin-right: 3px;
+  vertical-align: -3px;
+}
+.scene--select .setup-footer .v6-ic--blossom {
+  width: 12px;
+  height: 12px;
+  margin-right: 3px;
+  vertical-align: -2px;
+}
+
+/* ---------- 3. 모달 공통: 닫기 · 접기 화살표 · 안내 불릿 ---------- */
+.gallery-close {
+  display: inline-grid !important;
+  place-items: center !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+}
+.gallery-close .v6-ic--close {
+  width: 22px !important;
+  height: 22px !important;
+}
+.gallery-score__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.gallery-score__toggle::before {
+  content: '' !important;
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  background: url('assets/v6/marks-sheet.webp') no-repeat 100% 0% / 300% 200%;
+  transform: rotate(90deg);
+  flex: none;
+}
+.gallery-score__toggle::after { content: '펼쳐보기'; }
+.gallery-score[open] .gallery-score__toggle::before { transform: rotate(-90deg); }
+.gallery-score[open] .gallery-score__toggle::after { content: '접기'; }
+
+.guide-box[data-v4] .guide-grid li::before {
+  content: '' !important;
+  width: 9px;
+  height: 9px;
+  top: 0.42em;
+  left: 1px;
+  border-radius: 0;
+  background: url('assets/v6/petal-sheet.webp') no-repeat 100% 100% / 200% 200%;
+}
+
+/* 기존 장식 글리프(꽃·별) 일괄 제거 */
+.hero-copy::after { content: none !important; }
+.hand-heading strong::before {
+  content: '' !important;
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 4px;
+  vertical-align: -2px;
+  background: url('assets/v6/petal-sheet.webp') no-repeat 100% 0% / 200% 200%;
+}
+.result-box::before { content: none !important; background: none !important; }
+.scene--home::after { content: none !important; }
+
+/* ---------- 4. 인게임 상단 · 지갑 ---------- */
+.scene--game .game-wallet b .v6-ic--coin {
+  display: inline-block !important;
+  width: 13px !important;
+  height: 13px !important;
+  margin-right: 2px;
+  vertical-align: -2px;
+}
+.scene--game .game-wallet b[data-mobile]::after { white-space: nowrap; }
+.scene--game .modal-flower {
+  display: grid;
+  place-items: center;
+  font-size: 0 !important;
+}
+.scene--game .modal-flower .v6-ic--spark {
+  width: 40px;
+  height: 40px;
+  filter: drop-shadow(0 2px 0 rgba(170, 100, 60, .55));
+}
+
+/* ---------- 5. 인게임: 위험 배지 · 족보 칩 · 자동치기 · 무르기 ---------- */
+.v5-risk-badge i {
+  width: 19px !important;
+  height: 19px !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  background: url('assets/v6/risk-sheet.webp') no-repeat 0% 0% / 300% 100% !important;
+  box-shadow: none !important;
+  font-size: 0 !important;
+  overflow: visible !important;
+}
+.v5-risk-badge--pi i { background-position: 50% 0% !important; }
+.v5-risk-badge--meong i { background-position: 100% 0% !important; }
+
+.v5-jokbo-chip::before {
+  content: '' !important;
+  width: 15px !important;
+  height: 15px !important;
+  border-radius: 0 !important;
+  background: url('assets/v6/jokbo-sheet.webp') no-repeat 0% 0% / 200% 200% !important;
+  box-shadow: none !important;
+  font-size: 0 !important;
+}
+.v5-jokbo-chip[data-set="cheongdan"]::before { background-position: 100% 0% !important; }
+.v5-jokbo-chip[data-set="chodan"]::before { background-position: 0% 100% !important; }
+.v5-jokbo-chip[data-set="godori"]::before { background-position: 100% 100% !important; }
+.v5-jokbo-chip.is-done::before {
+  content: '' !important;
+  width: 14px !important;
+  height: 14px !important;
+  background: url('assets/v6/marks-sheet.webp') no-repeat 50% 100% / 300% 200% !important;
+}
+
+/* 자동치기 옥패 (꺼짐: 회전 비취 옥패 / 켜짐: 금빛 체크) */
+.scene--game .hand-workspace .action-chip--auto .auto-control__icon {
+  display: grid !important;
+  place-items: center !important;
+  width: 28px !important;
+  height: 28px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  transform: none !important;
+  animation: none !important;
+  overflow: visible !important;
+}
+.scene--game .hand-workspace .auto-control__icon::before,
+.scene--game .hand-workspace .action-chip--auto .auto-control__icon::before {
+  content: '' !important;
+  display: block !important;
+  width: 27px !important;
+  height: 27px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: url('assets/v6/token-sheet.webp') no-repeat 50% 100% / 300% 200% !important;
+  box-shadow: none !important;
+  transform: none !important;
+  animation: none !important;
+  filter: drop-shadow(0 2px 2px rgba(40, 70, 55, .45));
+}
+.scene--game .hand-workspace .action-chip--auto.is-on .auto-control__icon::before {
+  background: url('assets/v6/marks-sheet.webp') no-repeat 50% 100% / 300% 200% !important;
+  filter: drop-shadow(0 2px 2px rgba(110, 60, 5, .4));
+}
+
+/* 무르기 호박 옥패 */
+.v5-undo-chip .v5-undo-icon.v6-ic {
+  width: 21px !important;
+  height: 21px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: url('assets/v6/token-sheet.webp') no-repeat 100% 100% / 300% 200% !important;
+  box-shadow: none !important;
+  font-size: 0 !important;
+  filter: drop-shadow(0 2px 2px rgba(90, 45, 5, .38));
+}
+.v5-undo-chip--desktop .v5-undo-icon.v6-ic {
+  width: 24px !important;
+  height: 24px !important;
+}
+
+/* ---------- 6. 인게임: 추천 패 플로팅 엠블럼 (카드 밖 오버레이) ---------- */
+.v5-rec-star { display: none !important; }
+
+.scene--game .my-hand { position: relative !important; }
+
+.scene--game .my-hand .hwatu.v5-rec-card {
+  transform: translateY(-6px);
+}
+.scene--game .my-hand .hwatu.v5-rec-card:hover,
+.scene--game .my-hand .hwatu.v5-rec-card:focus-visible {
+  transform: translateY(-26px) scale(1.04) rotate(-1deg);
+}
+
+.scene--game .my-hand > .v6-rec-badge { margin-left: 0 !important; }
+
+.v6-rec-badge {
+  position: absolute;
+  z-index: 12;
+  left: 0;
+  top: 0;
+  margin: 0 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  transform: translate(-50%, calc(-100% + 13px));
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  opacity: 0;
+  filter: drop-shadow(0 4px 4px rgba(60, 30, 5, .45));
+}
+.v6-rec-badge.is-show { opacity: 1; }
+.v6-rec-badge__emblem {
+  display: block;
+  width: 46px;
+  height: 46px;
+  background: url('assets/v6/rec-emblem.webp') no-repeat center / contain;
+  animation: v6-rec-float 1.5s ease-in-out infinite;
+}
+.v6-rec-badge__label {
+  position: relative;
+  margin-top: -9px;
+  padding: 2px 8px 3px;
+  border-radius: 999px;
+  border: 1.5px solid #fffbe6;
+  background: linear-gradient(180deg, #fff4b8 0%, #ffc848 52%, #e08a12 100%);
+  color: #5c2a04;
+  font-family: 'Rani Jua', 'Pretendard', sans-serif;
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 1.1;
+  letter-spacing: .5px;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(255, 250, 220, .85);
+  box-shadow: 0 0 0 1.5px #c47a16, 0 2px 0 #8a4e08;
+}
+@keyframes v6-rec-float {
+  0%, 100% { transform: translateY(0) scale(1) rotate(-3deg); }
+  50% { transform: translateY(-2.5px) scale(1.06) rotate(3deg); }
+}
+
+/* ---------- 7. 인게임: 상대 HUD · 테이블 · 바닥 ---------- */
+.opponent-hud__flower.v6-ic {
+  width: 31px;
+  height: 31px;
+  background: url('assets/v6/petal-sheet.webp') no-repeat 100% 0% / 200% 200% !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-size: 0 !important;
+}
+.opponent-hud__sparkle.v6-ic {
+  width: 28px;
+  height: 28px;
+  background: url('assets/v6/petal-sheet.webp') no-repeat 0% 100% / 200% 200% !important;
+  font-size: 0 !important;
+}
+.table-play__flower.v6-ic {
+  width: 46px;
+  height: 46px;
+  background: url('assets/v6/petal-sheet.webp') no-repeat 100% 0% / 200% 200% !important;
+  color: transparent !important;
+  text-shadow: none !important;
+  font-size: 0 !important;
+}
+.empty-floor .v6-ic--blossom {
+  width: 15px;
+  height: 15px;
+  vertical-align: -3px;
+}
+.action-chip .v6-ic--flip {
+  width: 15px;
+  height: 15px;
+  margin-right: 1px;
+  vertical-align: -2px;
+}
+
+/* ---------- 8. 결과 · 정산 ---------- */
+.preview-pill__final .v6-ic--arrow-right {
+  width: 13px;
+  height: 13px;
+  vertical-align: -1px;
+  opacity: .8;
+}
+.draw-choice-context .v6-ic--arrow-right {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.scene--game .rsb-streak .v6-ic--spark {
+  width: 13px;
+  height: 13px;
+  margin-right: 3px;
+  vertical-align: -2px;
+}
+.scene--game .result-box .result-medal,
+.scene--game .result-box[data-v4] .result-medal,
+.scene--game .result-box[data-v4] .result-medal--lose {
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: transparent !important;
+  font-size: 0 !important;
+  overflow: visible !important;
+}
+.result-medal .v6-ic {
+  width: 124% !important;
+  height: 124% !important;
+  filter: drop-shadow(0 3px 3px rgba(70, 35, 5, .4));
+}
+.scene--game .result-wallet .v6-ic--coin {
+  width: 17px;
+  height: 17px;
+  margin-right: 2px;
+  vertical-align: -3px;
+}
+.v4m-foot .attend-claim-btn .v6-ic--check {
+  width: 15px;
+  height: 15px;
+  margin-left: 4px;
+  vertical-align: -2px;
+}
+
+/* 콘페티: 유니코드 대신 3D 꽃잎·금별 스프라이트 */
+.v4m-confetti i.v6-petal {
+  width: var(--sz, 14px);
+  height: var(--sz, 14px);
+  font-size: 0;
+  color: transparent;
+  text-shadow: none;
+  background-image: url('assets/v6/petal-sheet.webp');
+  background-size: 200% 200%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 1px 1px rgba(80, 40, 10, .3));
+}
+.v4m-confetti i.v6-petal--petal { background-position: 0% 0%; }
+.v4m-confetti i.v6-petal--blossom { background-position: 100% 0%; }
+.v4m-confetti i.v6-petal--sparkle { background-position: 0% 100%; }
+.v4m-confetti i.v6-petal--bead { background-position: 100% 100%; }
+
+/* ---------- 9. 좁은·짧은 화면 보정 ---------- */
+@media (max-width: 400px) {
+  .scene--game .game-wallet b .v6-ic--coin { width: 12px !important; height: 12px !important; }
+  .v5-jokbo-chip::before { width: 13px !important; height: 13px !important; }
+  .v5-jokbo-chip.is-done::before { width: 12px !important; height: 12px !important; }
+  .v6-rec-badge__emblem { width: 42px; height: 42px; }
+  .v6-rec-badge__label { font-size: 10.5px; padding: 2px 7px 3px; }
+  .v6-rec-badge { transform: translate(-50%, calc(-100% + 12px)); }
+}
+
+@media (max-width: 650px) and (max-height: 700px) {
+  .v5-risk-badge i { width: 15px !important; height: 15px !important; }
+  .v5-jokbo-chip::before { width: 12px !important; height: 12px !important; }
+  .v5-jokbo-chip.is-done::before { width: 11px !important; height: 11px !important; }
+  .v6-rec-badge__emblem { width: 40px; height: 40px; }
+  .v6-rec-badge__label { font-size: 10px; padding: 1px 7px 2px; margin-top: -8px; }
+  .v6-rec-badge { transform: translate(-50%, calc(-100% + 11px)); }
+  .scene--game .hand-workspace .auto-control__icon { width: 24px !important; height: 24px !important; }
+  .scene--game .hand-workspace .auto-control__icon::before,
+  .scene--game .hand-workspace .action-chip--auto .auto-control__icon::before {
+    width: 23px !important; height: 23px !important;
+  }
+}
+
+/* ---------- 10. 데스크톱(가로 화면) ---------- */
+@media (min-width: 651px) {
+  /* 추천 엠블럼이 카드 위로 시원하게 뜰 수 있도록 손패 줄 위로 30px 여백 재배치 */
+  .scene--game .hand-workspace { margin-top: 30px !important; }
+  .v5-jokbo-bar { max-width: 226px !important; gap: 2px !important; padding: 2px 3px !important; }
+  .v5-jokbo-chip { padding: 2px 5px !important; font-size: 10px !important; gap: 2px !important; }
+  .v5-jokbo-chip::before { width: 14px !important; height: 14px !important; }
+  .v5-jokbo-chip.is-done::before { width: 13px !important; height: 13px !important; }
+  .v6-rec-badge { transform: translate(-50%, calc(-100% + 21px)); }
+  .v6-rec-badge__emblem { width: 44px; height: 44px; }
+  .v6-rec-badge__label { font-size: 11.5px; }
+  .v5-risk-badge i { width: 20px !important; height: 20px !important; }
+}
+
+@media (min-width: 651px) and (max-height: 699px) {
+  .scene--game .hand-workspace { margin-top: 8px !important; }
+  .v6-rec-badge { transform: translate(-50%, calc(-100% + 8px)); }
+}
+
+/* ---------- 11. 모션 최소화 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .v6-rec-badge__emblem { animation: none !important; }
+}

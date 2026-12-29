@@ -1,0 +1,79 @@
+/* =====================================================================
+   토몽이맞고 v15 — 착지 손맛 폴리시 (미세 착지 링 · 그림자 파동 · 패 낼 때 펄스)
+   · v13 아이보리 한지 미니멀 DNA 유지: 1.5px 헤어라인(#E2D6C2), 단색만 사용
+     (그라디언트 0 · 컨트롤 그림자 추가 0 · 버튼/터치표적 변경 0 · svg 태그 0)
+   · v15.js 동적 레이어(#v15-fx, position:fixed; inset:0; pointer-events:none):
+       .v15-ring    — 착지점에 퍼지며 사라지는 헤어라인 링 (짝 착지는 진홍 헤어라인)
+       .v15-shadow  — 카드 아래 얇게 퍼지는 그림자 파동 (rgba(72,50,28,.10) 단색)
+       .v15-ring--play / --collect / --pair
+   · 지속시간은 v15.js 가 속도 배율(1×/1.5×)에 맞춰 --v15-dur 로 준다.
+   ===================================================================== */
+
+#v15-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 57;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout paint;
+}
+#v15-fx .v15-hit {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+#v15-fx .v15-ring,
+#v15-fx .v15-shadow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  box-sizing: border-box;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+#v15-fx .v15-ring {
+  border: 1.5px solid #E2D6C2;
+  border-radius: 999px;
+  background-color: transparent;
+  opacity: 0;
+  animation: v15-ring-out var(--v15-dur, 360ms) cubic-bezier(.2, .72, .3, 1) both;
+}
+#v15-fx .v15-ring--play {
+  border-color: rgba(45, 33, 24, .22);
+}
+#v15-fx .v15-ring--collect {
+  border-color: #E2D6C2;
+}
+#v15-fx .v15-ring--pair {
+  border-color: #B93228;
+  border-width: 2px;
+}
+#v15-fx .v15-shadow {
+  border-radius: 50%;
+  background-color: rgba(72, 50, 28, .10);
+  opacity: 0;
+  animation: v15-shadow-out var(--v15-dur, 360ms) cubic-bezier(.2, .72, .3, 1) both;
+}
+@keyframes v15-ring-out {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.62); }
+  22% { opacity: .95; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.16); }
+}
+@keyframes v15-shadow-out {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.55, .35); }
+  26% { opacity: .85; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.28, .6); }
+}
+
+/* 모션 최소화 — 장식 링/그림자 파동은 끈다 (게임 로직·피치 지터는 그대로) */
+@media (prefers-reduced-motion: reduce) {
+  #v15-fx .v15-ring,
+  #v15-fx .v15-shadow {
+    display: none !important;
+    animation: none !important;
+  }
+}

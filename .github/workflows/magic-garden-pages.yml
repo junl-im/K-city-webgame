@@ -79,21 +79,18 @@ jobs:
           cp -a PhysicsPopbook/dist/. MagicGarden/dist/PhysicsPopbook/
           test -s MagicGarden/dist/PhysicsPopbook/assets/fox-professor-v03.webp
           echo "Independent physics popbook staged at /PhysicsPopbook/"
-      - name: Test, build, and stage Flower Matgo at its own Pages path
+      - name: Verify and stage Tomongi Matgo v23 at its own Pages path
         shell: bash
         run: |
           set -euo pipefail
-          (cd FlowerMatgo && npm ci --no-audit --no-fund)
-          (cd FlowerMatgo && npm test)
-          (cd FlowerMatgo && npm run build -- --base=/K-city-webgame/FlowerMatgo/)
-          test -s FlowerMatgo/dist/index.html
-          test -s FlowerMatgo/dist/assets/hwatu-character-original-v19.webp
-          test -s FlowerMatgo/dist/assets/flower-game-floor-mat-v18.webp
-          grep -q '/K-city-webgame/FlowerMatgo/assets/' FlowerMatgo/dist/index.html
+          (cd FlowerMatgo && npm test && npm run build)
           mkdir -p MagicGarden/dist/FlowerMatgo
           cp -a FlowerMatgo/dist/. MagicGarden/dist/FlowerMatgo/
+          test -s MagicGarden/dist/FlowerMatgo/index.html
+          test -s MagicGarden/dist/FlowerMatgo/v23.js
+          test -s MagicGarden/dist/FlowerMatgo/assets/title-logo-tomongimatgo-v3.webp
           test -s MagicGarden/dist/FlowerMatgo/assets/hwatu-character-original-v19.webp
-          echo "Independent Flower Matgo staged at /FlowerMatgo/"
+          echo "Tomongi Matgo v23 staged at /FlowerMatgo/"
       - name: Test and stage Lie Room as an independent page
         shell: bash
         run: |

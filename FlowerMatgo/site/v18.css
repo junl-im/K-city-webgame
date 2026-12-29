@@ -1,0 +1,66 @@
+/* =====================================================================
+   토몽이맞고 v18 — 글씨 선명도 (안드로이드 웹뷰 글씨 번짐·뭉개짐 방지)
+   v17 아이보리 미니멀 DNA(그라디언트 0 · 그림자 최소 · 최소대비 ≥4.5:1) 위에서
+   '작은 글씨에 걸린 획 테두리(-webkit-text-stroke)와 흐린/다중 그림자'만 걷어낸다.
+   색·테두리·글꼴·레이아웃·터치 크기는 건드리지 않는다.
+
+   원문 정리(같은 날 각 CSS 원인 규칙에서 직접 수정한 것 — patch_v18_css.py):
+     · 죽은 text-stroke 11건 제거 (app.css 3 · v5.css 5 · v8.css 4, 전부 뒤에서 0/!important 로 덮여 계산값 0)
+       + v8.css 의 -webkit-text-stroke: inherit 제거
+     · .scene--game .player-status 의 text-shadow 0 2px 5px 제거 (10px '고 없음/1고' 가 상속받던 blur)
+     · .score-badge strong 이중 그림자 -> 0 1px 0 한 겹 / 인장 라벨 11.5px 0 1px 1px -> 0 1px 0
+     · .rack-warning 8px 0 1px 2px -> 0 1px 0 / select 브랜드·하단 안내 0 2px 6px -> none
+     · .deck-pile 11px 0 2px 4px -> none / 컷인 sub(10~14px) blur·glow 제거
+     · 대형 타이틀(78px)·임팩트 컷인(37~74px)은 연출 유지, 과한 bloom(20~44px) 완화
+   이 파일은 위 원인이 다시 들어와도 계산값이 무너지지 않도록 하는 마지막 보증층이다.
+   ===================================================================== */
+
+/* 1. 글자 획 테두리 0 — v13 버튼 DNA 와 같은 결과를 전 화면·전 상태에서 보장 */
+#app *,
+#v5-creator-shade *,
+#v5-lobby-credit,
+.cutin-banner *,
+.v5-toast {
+  -webkit-text-stroke: 0 !important;
+}
+
+/* 2. 16px 이하 작은 글씨의 blur·다중 그림자 제거 */
+#app .scene--game .player-status,
+#app .scene--game .player-status .go-count {
+  text-shadow: none !important;   /* 10px '고 없음/1고' — 5px blur 상속 차단 */
+}
+#app .v8-stamp__face.v9-stamp-face .v8-stamp__label {
+  text-shadow: 0 1px 0 rgba(30, 4, 2, .45) !important;   /* 11.5px 인장 라벨 — 1px blur -> 0 */
+}
+#app .rack-warning {
+  text-shadow: 0 1px 0 #531307 !important;   /* 8px 랙 경고 — 2px blur -> 0 */
+}
+#app .scene--select .brand,
+#app .scene--select .setup-footer {
+  text-shadow: 0 1px 0 #17352e !important;   /* 14px 브랜드 · 11px 안내 — 6px blur 를 1px 크리스프 그림자로(하늘·풀밭 배경 가독성 유지) */
+}
+#app .deck-pile {
+  text-shadow: none !important;   /* 11px 덱 잔여 — 4px blur -> none (작은 칩은 자체 1px 그림자 유지) */
+}
+
+/* 3. 점수 숫자(24px) — 1px 엠보스 한 겹만 남기고 3px blur 둘째 겹 제거 */
+#app .scene--game .score-badge strong {
+  text-shadow: 0 1px 0 #fff4d0 !important;
+}
+
+/* 4. 대형 타이틀·임팩트 컷인 — 연출은 유지하되 번짐(bloom)만 완화 */
+#app .scene--home .hero-copy h1 {
+  text-shadow: 0 4px 0 #16493666, 0 8px 12px #103d3666 !important;
+}
+.cutin-banner.v7-go-cutin.v7-go-tier-1 .cutin-banner__text {
+  text-shadow: 0 2px 0 #2a1304, 0 0 14px rgba(255, 196, 84, .85), 0 3px 6px #1b0a02 !important;
+}
+.cutin-banner.v7-go-cutin.v7-go-tier-2 .cutin-banner__text {
+  text-shadow: 0 2px 0 #4a0603, 0 0 16px rgba(255, 150, 60, .95), 0 0 28px rgba(255, 80, 30, .6), 0 3px 7px #1b0201 !important;
+}
+.cutin-banner.v7-go-cutin.v7-go-tier-3 .cutin-banner__text {
+  text-shadow: 0 3px 0 #4a2a00, 0 0 14px #fff1a0, 0 0 26px rgba(255, 190, 50, .85), 0 4px 8px #150a00 !important;
+}
+.cutin-banner.v7-go-cutin .cutin-banner__sub {
+  text-shadow: 0 1px 0 #3a2200 !important;   /* 10~14px 컷인 보조 문구 — 크리스프 */
+}

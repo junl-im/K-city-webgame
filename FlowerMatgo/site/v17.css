@@ -1,0 +1,251 @@
+/* =====================================================================
+   토몽이맞고 v17 — 전 화면 빈 프레임·과한 패딩 다이어트 (아이보리 한지 v13 DNA 유지)
+
+   사용자 지적: "보면 족보 같은거 너무 빈 프레임 크게 된거보이지? 이런거들도 다 찾아서 수정좀 하자..
+                이런게 게임 디자인을 망친다" (v16-bonus-label-nudged-390x844.png)
+   -> 콘텐츠(글자·아이콘·카드)에 딱 감기게, 터치 영역 44px 는 ::after 히트 슬롭으로 확보하고
+     눈에 보이는 프레임은 슬림하게. 색·테두리·글씨(DNA)는 그대로 두고 '상자 크기·여백'만 손본다.
+
+   1. 인게임  여름 미션 패널  : 34vw(132.6px) 고정 칸 -> 콘텐츠 폭(max-content)에 딱
+   2. 인게임  족보·배수 칩    : 66.6×44 큰 흰 알약 -> 26px 슬림 태그 + ::after 44px 히트 슬롭
+   3. 인게임  빈 수집함 칸    : 폰 폭에서 data-empty="true" (0장) 빈 상자 숨김 · 남은 칸은 카드에 딱 감김(데스크톱 랙은 v16 유지)
+   4. 인게임  상대 HUD 바      : 검토 후 유지 (안쪽 빈 구간 = v14 반응 말풍선 자리, 줄이면 말풍선 축소·튐)
+   5. 인게임  광박·피박·멍따 인장 : 32px -> 27px 슬림 필 (여백 4/9 -> 3/7, 메달 19 -> 18)
+   6. 인게임  정산 미리보기 필 : 26px -> 24px 슬림 필
+   7. 로비    퀵링크 3버튼    : 1fr 균등 112px -> 콘텐츠 폭 칩 3개 가운데 정렬 (+ ::after 히트 슬롭)
+   8. 로비    게임 시작! CTA  : min-width 196×52 -> 콘텐츠+34px(≈150)×46
+   9. 로비    하단 소리/속도  : 46px -> 40px (+ ::after 히트 슬롭)
+  10. 로비    말풍선 훅       : 좌우 패딩 14 -> 12
+  11. 미션    진행 배지 0/1   : min-width 52 -> 36
+  12. 미션    진행 막대       : 전폭 막대 -> 가운데 정렬 콘텐츠 폭 필
+  13. 설정    전체 음소거     : min-width 210 -> 콘텐츠 폭(+44)
+  · 그라디언트·그림자·색 추가 0 (기존 표면 유지) · 벡터 이미지 0 · 유니코드 아이콘 0
+  · 로직/저장값/이벤트/ARIA 변경 0 (CSS 전용, v16.css 뒤에 로드)
+  ===================================================================== */
+
+/* =====================================================================
+   1. 여름 미션 패널 — 34vw 고정 칸을 콘텐츠 폭으로
+      (app.css:4166 clamp(112px,34vw,140px) / 3770 clamp(210px,18vw,250px))
+   ===================================================================== */
+#app .scene--game .mission-status-row {
+  grid-template-columns: max-content minmax(0, 1fr) !important;
+}
+#app .scene--game .mission-status-row .mission-widget {
+  width: max-content !important;
+  max-width: 100% !important;
+}
+#app .scene--game .mission-status-row .mission-panel {
+  width: max-content !important;
+  max-width: 100% !important;
+  min-height: 0 !important;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+}
+
+/* =====================================================================
+   2. 족보·배수 칩 — 슬림 태그(26px) + ::after 히트 슬롭 44px
+   ===================================================================== */
+#app .scene--game .mission-status-row .center-status .guide-pill {
+  position: relative !important;
+  box-sizing: border-box !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  height: 26px !important;
+  padding: 0 10px !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+  border-radius: 999px !important;
+  overflow: visible !important;
+}
+#app .scene--game .mission-status-row .center-status .guide-pill::after {
+  content: '' !important;
+  position: absolute !important;
+  left: -10px !important;
+  right: -10px !important;
+  top: -9px !important;
+  bottom: -9px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  pointer-events: auto !important;
+}
+#app .scene--game .mission-status-row .center-status {
+  gap: 4px !important;
+}
+
+/* =====================================================================
+   3. 빈 수집함 칸(0장) 숨김 — 폰 폭(<=650px)에서만, 남은 칸은 카드에 딱 감긴다
+      (데스크톱 960px 랙은 v16 의 4열 비율 배치를 그대로 둔다: 자동 줄이면
+       랙 오른쪽에 큰 빈 띠가 생겨 오히려 v16 보다 비어 보였다)
+   ===================================================================== */
+@media (max-width: 650px) {
+  #app .scene--game .collection-group[data-empty="true"] {
+    display: none !important;
+  }
+  #app .scene--game .collection-groups {
+    display: flex !important;
+    align-items: stretch !important;
+    gap: 3px !important;
+  }
+  #app .scene--game .collection-group {
+    flex: 0 1 auto !important;
+    min-width: 44px !important;
+  }
+}
+
+/* =====================================================================
+   4. 상대 HUD 바 — [검토 후 유지] 75% 고정 폭을 그대로 둔다
+      HUD 안의 120px 빈 구간은 v14 반응 말풍선이 사는 자리다(v14.js bubbleZone 이
+      hud.right·score.right 로 말풍선 자리/폭을 계산). HUD 를 fit-content 로 줄이면
+      말풍선 자리가 사라져 go_opp 말풍선이 9.5px 로 축소되고 문구가 잘림(react15 실패),
+      '고민 중…' 칩 1프레임 브리지 순간마다 말풍선이 좌우로 튀었다.
+      -> 빈 구간이 아니라 기능 영역이므로 v16 그대로 둔다.
+   ===================================================================== */
+
+/* =====================================================================
+   5. 광박 · 피박 · 멍따 인장 — 32 -> 27px 슬림 필
+   ===================================================================== */
+#app .v8-stamp__face.v9-stamp-face {
+  padding: 3px 7px 3px 3px !important;
+  gap: 3px !important;
+  border-radius: 999px !important;
+}
+#app .v8-stamp__face.v9-stamp-face .v8-stamp__medal {
+  width: 18px !important;
+  height: 18px !important;
+}
+#app .v8-stamp__face.v9-stamp-face .v8-stamp__medal .v6-ic {
+  width: 13px !important;
+  height: 13px !important;
+  font-size: 13px !important;
+}
+#app .v8-stamp__face.v9-stamp-face .v8-stamp__label {
+  font-size: 11.5px !important;
+}
+#app .v8-stamp__face.v9-stamp-face .v8-stamp__mult {
+  font-size: 10.5px !important;
+}
+
+/* =====================================================================
+   6. 정산 미리보기 필 — 26 -> 24px 슬림 필
+   ===================================================================== */
+#app .scene--game .preview-pill {
+  padding: 3px 8px !important;
+  gap: 1px 3px !important;
+  border-radius: 999px !important;
+}
+
+/* =====================================================================
+   7. 로비 퀵링크 — 1fr 균등 112px 칸 -> 콘텐츠 폭 칩 가운데 정렬
+      (보이는 칩 34px, ::after 로 위아래 5px 씩 히트 슬롭 -> 44px)
+   ===================================================================== */
+#app .scene--home .home-quick-links {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: auto !important;
+  max-width: 100% !important;
+  gap: 6px !important;
+  padding: 0 !important;
+}
+#app .scene--home .home-quick-links .btn {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 34px !important;
+  padding: 0 13px !important;
+  border-radius: 999px !important;
+  overflow: visible !important;
+  white-space: nowrap !important;
+}
+#app .scene--home .home-quick-links .btn::after {
+  content: '' !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: -5px !important;
+  bottom: -5px !important;
+  border: 0 !important;
+  background: transparent !important;
+  pointer-events: auto !important;
+}
+
+/* =====================================================================
+   8. 로비 '게임 시작!' — min-width 196×52 -> 콘텐츠+34px · 46px
+   ===================================================================== */
+#app .scene--home .home-actions .btn--huge.btn--jewel {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding: 8px 34px 9px !important;
+  min-height: 46px !important;
+  height: auto !important;
+}
+
+/* =====================================================================
+   9. 로비 하단 소리 설정 / 속도 — 46 -> 40px (+ ::after 44px 히트 슬롭)
+   ===================================================================== */
+#app .scene--home .home-footer .sound-control {
+  box-sizing: border-box !important;
+  min-height: 0 !important;
+  height: 40px !important;
+  padding: 0 14px 0 10px !important;
+  overflow: visible !important;
+}
+#app .scene--home .home-footer .sound-control::after {
+  content: '' !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: -2px !important;
+  bottom: -2px !important;
+  border: 0 !important;
+  background: transparent !important;
+  pointer-events: auto !important;
+}
+
+/* =====================================================================
+   10. 로비 말풍선 훅 — 좌우 패딩 14 -> 12
+   ===================================================================== */
+#app .scene--home .hero-hook {
+  padding: 3px 12px !important;
+}
+
+/* =====================================================================
+   11. 미션 진행 배지 '0/1' — min-width 52 -> 36
+   ===================================================================== */
+#app .mission-progress-badge {
+  min-width: 36px !important;
+  padding: 3px 6px !important;
+}
+
+/* =====================================================================
+   12. 여름 미션 안내 모달의 진행 막대 — 전폭 막대 -> 가운데 정렬 콘텐츠 폭 필
+   ===================================================================== */
+#app .modal-box[data-v4] .mission-progress,
+#app .scene--game .mission-dialog .mission-progress {
+  width: fit-content !important;
+  max-width: 100% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding: 5px 16px !important;
+  border-radius: 999px !important;
+}
+
+/* =====================================================================
+   13. 소리 설정 '전체 음소거' — min-width 210 -> 콘텐츠 폭(+40)
+   ===================================================================== */
+#app .audio-settings .audio-mute-all {
+  width: fit-content !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 20px !important;
+  padding-right: 20px !important;
+}
